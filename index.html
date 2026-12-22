@@ -281,10 +281,11 @@ const OPTS = [
   ["noint",  "🚫", "Internet non va proprio"],
   ["slow",   "🐢", "Va tutto lento"],
   ["voip",   "📞", "Telefono / centralino 3CX: cade, gracchia, non si sente"],
-  ["app",    "💻", "Un programma o software non funziona"],
+  ["app",    "💻", "Un programma o software non si apre (gestionale, cassa, portali di enti…)"],
   ["site",   "🌐", "Un sito non si apre"],
   ["wifi",   "📶", "Wi‑Fi in camera o per gli ospiti"],
   ["video",  "🎥", "Videochiamate che scattano"],
+  ["music",  "🎵", "La musica in streaming salta (Spotify, radio, sottofondo nel locale)"],
   ["other",  "🤷", "Altro / non so"]
 ];
 const $ = id => document.getElementById(id);
@@ -593,7 +594,7 @@ function verdict() {
     tx.push("Questo dispositivo esce su Internet con <b>" + esc(R.isp.isp || "AS" + R.isp.asn) + "</b>, non con la rete Breuil-Cervinia.");
     tips.push("Controllate di essere collegati alla rete giusta (non a una linea di riserva, a un hotspot del telefono o a un'altra rete Wi‑Fi).");
   }
-  if (R.bloat > 100 && (P.includes("voip") || P.includes("video") || P.includes("slow"))) {
+  if (R.bloat > 100 && (P.includes("voip") || P.includes("video") || P.includes("slow") || P.includes("music"))) {
     st = st === "ok" ? "warn" : st;
     tx.push("Quando la linea è piena, la latenza sale di <b>" + R.bloat + " ms</b>: telefonate e videochiamate gracchiano se qualcuno sta scaricando.");
     tips.push("Evitate grossi download, backup e aggiornamenti durante l'orario di lavoro, oppure chiedeteci di attivare la priorità per il telefono (QoS) sul router.");
@@ -609,6 +610,13 @@ function verdict() {
     if (!fast) { st = st === "ok" ? "warn" : st; title = "La linea risponde, ma la velocità è bassa"; tips.push("Chiudete download, aggiornamenti e backup in corso e rifate il test.", "Se resta bassa mandateci il riepilogo: lo verifichiamo noi."); }
     else tx.push("Qui la linea viaggia a <b>" + dn.mbps + " Mbit/s</b> in download e <b>" + up.mbps + "</b> in upload: ottimo.");
     if (P.includes("wifi")) tips.push("Se siete sul Wi‑Fi, rifate il test vicino al router o col cavo: se col cavo va forte, il collo di bottiglia è il Wi‑Fi (copertura o troppi dispositivi), non la fibra.");
+  }
+  if (P.includes("music")) {
+    const lossOk = p.ok && p.loss <= 1;
+    if (dn.ok && dn.mbps >= 2 && lossOk) {
+      tx.push("Per la musica in streaming bastano pochi Mbit/s: qui ce ne sono <b>" + dn.mbps + "</b> e la linea non perde pacchetti, quindi la linea basta e avanza.");
+      tips.push("Se la musica salta, controllate il dispositivo che suona (casse, tablet, chiavetta, amplificatore): spesso è in Wi‑Fi lontano dal router. Collegatelo col cavo o avvicinatelo all'access point.", "Se salta anche col cavo, contattate il fornitore del servizio musicale o dell'impianto audio.");
+    } else { st = st === "ok" ? "warn" : st; tx.push("La musica in streaming risente della linea: " + (!lossOk ? "ci sono pacchetti persi (" + (p.loss ?? "?") + "%)." : "la velocità è bassa.")); tips.push("Rifate il test tra qualche minuto e mandateci il riepilogo."); }
   }
   const cx = R.voip.find(v => /3cx/i.test(v.name));
   if (cx && !cx.ok) { st = "warn"; tx.push("Il <b>server del centralino 3CX</b> non risponde, mentre il resto di Internet sì."); tips.push("Contattate chi gestisce il vostro centralino 3CX: il server non risponde dalla vostra rete."); }
@@ -683,7 +691,7 @@ function whoToCall() {
       : "La linea regge bene la voce" + (cx ? " e il server 3CX risponde" : "") + ": fate controllare il centralino 3CX e i telefoni a chi li gestisce."]);
   }
   if (P.includes("site")) w.push(["🌐", "Il gestore del sito", "Internet funziona: se un sito non si apre, il problema è del sito stesso."]);
-  if (P.some(x => ["wifi", "slow", "video", "noint", "other"].includes(x)) || !w.length)
+  if (P.some(x => ["wifi", "slow", "video", "music", "noint", "other"].includes(x)) || !w.length)
     w.push(["🛠️", "Il vostro tecnico di rete", "La linea Fiber Telecom arriva bene fino al rack: il problema è nella rete interna (Wi‑Fi, switch, cavi, PC). Chiamate il vostro tecnico di rete."]);
   return w;
 }
