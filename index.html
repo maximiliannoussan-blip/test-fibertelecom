@@ -109,6 +109,19 @@ a.go.st{display:inline-block;text-decoration:none;text-align:center;background:l
 .lg .on{background:currentColor}.lg .on b{color:#111}
 .why{margin-top:12px;padding:12px 14px;border-radius:12px;background:#2bc0e414;border:1px solid #2bc0e455;font-size:14px}
 @media(max-width:560px){.lg .r{grid-template-columns:1fr}}
+/* Natale: alberello, neve e auguri (solo dal 1 dicembre al 7 gennaio) */
+#heroM.xmas{display:flex;align-items:flex-end;gap:2px}
+.tree{width:92px;height:auto;flex:none;margin-bottom:6px}
+.tree .lt{animation:tw 1.6s ease-in-out infinite}.tree .lt:nth-of-type(2n){animation-delay:.5s}.tree .lt:nth-of-type(3n){animation-delay:1s}
+.tree .star{transform-origin:46px 14px;animation:sp 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25}}@keyframes sp{50%{transform:scale(1.18)}}
+.xmsg{display:inline-block;margin-top:10px;padding:5px 12px;border-radius:99px;background:#1f6f3d33;border:1px solid #3fbf6f88;color:#c9f5d8;font-size:14px;font-weight:600}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.snow i{position:absolute;top:-12px;color:#fff;opacity:.7;animation:fall linear infinite;font-style:normal}
+@keyframes fall{to{transform:translateY(105vh) translateX(30px)}}
+@media (prefers-reduced-motion:reduce){.tree .lt,.tree .star,.snow{animation:none!important;display:none}.tree .lt{display:inline}}
+header,main,footer,section{position:relative;z-index:1}
+@media(max-width:600px){#heroM.xmas{flex-direction:column;align-items:center;gap:0}#heroM.xmas .mascot{width:96px}.tree{width:54px;margin:0}.xmsg{font-size:13px;border-radius:12px}}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 16px 30px}
 footer b{color:var(--ink)}
 @media(max-width:600px){.row2{grid-template-columns:1fr}.big{grid-template-columns:1fr 1fr}section{padding:18px}}
@@ -324,6 +337,23 @@ $("checks").onclick = e => {
 };
 function canGo() { if ($("go")) $("go").disabled = !picked.size || CHECKS.some(c => !chk[c[0]]) || !cliente; }
 $("heroM").innerHTML = mascot("laugh", "mascot");
+(() => { const d = new Date(), m = d.getMonth(), g = d.getDate();
+  if (!((m === 11) || (m === 0 && g <= 7))) return;
+  const tree = `<svg class="tree" viewBox="0 0 92 120" role="img" aria-label="Alberello di Natale">
+    <rect x="40" y="98" width="12" height="16" rx="2" fill="#7a4a2a"/>
+    <path d="M46 18 L76 58 H62 L84 86 H66 L88 102 H4 L26 86 H8 L30 58 H16 Z" fill="#1f8a4c"/>
+    <path d="M46 18 L76 58 H62 L84 86 H66 L88 102 H46 Z" fill="#17703d"/>
+    <path d="M24 66 Q46 74 70 62 M18 92 Q46 100 78 90" stroke="#ffd34d" stroke-width="2" fill="none" opacity=".8"/>
+    ${[[34,52,"#f0136a"],[56,48,"#2bc0e4"],[46,64,"#ffd34d"],[28,80,"#2bc0e4"],[62,76,"#f0136a"],[44,90,"#ff3600"],[70,96,"#ffd34d"],[20,98,"#f0136a"]].map(([x,y,c]) => `<circle class="lt" cx="${x}" cy="${y}" r="4" fill="${c}"/>`).join("")}
+    <path class="star" d="M46 4 L49.5 12 L58 12.5 L51.5 18 L53.5 26 L46 21.5 L38.5 26 L40.5 18 L34 12.5 L42.5 12 Z" fill="#ffd34d"/></svg>`;
+  $("heroM").classList.add("xmas"); $("heroM").insertAdjacentHTML("beforeend", tree);
+  const h = document.querySelector(".hero > div"); if (h) h.insertAdjacentHTML("beforeend", `<span class="xmsg">🎄 Buone feste da Fiber Telecom e dalla Rete Breuil-Cervinia!</span>`);
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const sn = document.createElement("div"); sn.className = "snow"; sn.setAttribute("aria-hidden", "true");
+    sn.innerHTML = Array.from({ length: 28 }, () => `<i style="left:${Math.random() * 100}%;font-size:${8 + Math.random() * 10}px;animation-duration:${8 + Math.random() * 10}s;animation-delay:-${Math.random() * 15}s">❄</i>`).join("");
+    document.body.prepend(sn);
+  }
+})();
 const COLO = {MXP:"Milano",LIN:"Milano",TRN:"Torino",ZRH:"Zurigo",GVA:"Ginevra",FCO:"Roma",MRS:"Marsiglia",FRA:"Francoforte",PAR:"Parigi",CDG:"Parigi",VIE:"Vienna",MUC:"Monaco"};
 
 $("opts").innerHTML = OPTS.map(([id, e, t]) =>
