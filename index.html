@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test connessione · Rete Breuil-Cervinia - Aosta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b10;--panel:#16161f;--line:#2a2a38;--ink:#f4f4f8;--mut:#a3a3b5;--mag:#f0136a;--red:#ff3600;--cy:#2bc0e4;--ok:#2fd27a;--warn:#ffb020;--ko:#ff4d4d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Open Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:radial-gradient(120% 140% at 0% 0%,#0e6f8f55 0,transparent 45%),radial-gradient(120% 160% at 100% 0%,#f0136a66 0,transparent 55%),#000;padding:18px 20px 34px}
+.bar{max-width:880px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bar img{height:34px;width:auto}
+.net{font-size:13px;color:#ddd;border:1px solid #ffffff33;border-radius:99px;padding:4px 12px}
+.hero{max-width:880px;margin:26px auto 0}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.08;margin:0 0 8px;font-weight:800}
+h1 span{background:linear-gradient(90deg,var(--mag),var(--red));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0;color:#d4d4de;max-width:60ch}
+main{max-width:880px;margin:0 auto;padding:22px 16px 60px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px}
+h2{font-size:21px;margin:0 0 4px}
+.hint{color:var(--mut);margin:0 0 16px;font-size:15px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.opt{font:inherit;color:var(--ink);background:#1e1e2a;border:2px solid var(--line);border-radius:14px;padding:14px;text-align:left;cursor:pointer;min-height:84px;transition:.15s}
+.opt b{display:block;font-size:22px;margin-bottom:4px}
+.opt:hover{border-color:#555}
+.opt[aria-pressed=true]{border-color:var(--mag);background:#2a1220}
+.opt:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+.mascot{width:150px;height:auto;animation:hop 2.4s ease-in-out infinite;transform-origin:50% 100%}
+.mascot .mouth{animation:laugh .45s ease-in-out infinite alternate;transform-origin:60px 78px}
+.mascot .led{animation:blink 1.2s steps(2) infinite}.mascot .led2{animation-delay:.6s}
+@keyframes hop{0%,100%{transform:translateY(0) rotate(0)}20%{transform:translateY(-10px) rotate(-4deg)}40%{transform:translateY(0) rotate(3deg)}}
+@keyframes laugh{to{transform:scaleY(.7)}}
+@keyframes blink{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.mascot,.mascot *{animation:none!important}}
+@media(max-width:600px){.mascot{width:96px}}
+#verdict .vm{float:right;width:96px;margin:0 0 6px 10px}
+.pc{display:flex;gap:14px;align-items:flex-start;background:linear-gradient(90deg,#2bc0e422,#f0136a22);border:1px solid #2bc0e466;border-radius:14px;padding:14px 16px;margin-bottom:18px}
+.pc b.i{font-size:30px;line-height:1;flex:none;width:36px}
+.pc p{margin:2px 0 0;color:#d4d4de;font-size:15px}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.seg .opt{min-height:0;padding:10px 14px;flex:1 1 150px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+label{font-size:14px;color:var(--mut)}
+input{font:inherit;font-size:16px;width:100%;padding:11px 12px;margin-top:4px;border-radius:10px;border:1px solid var(--line);background:#0f0f16;color:var(--ink)}
+.go{font:inherit;font-weight:700;font-size:19px;color:#fff;border:0;border-radius:99px;padding:16px 28px;margin-top:20px;width:100%;cursor:pointer;background:linear-gradient(90deg,var(--mag),var(--red))}
+.go:disabled{opacity:.5;cursor:not-allowed}
+.sec{font:inherit;color:var(--ink);background:#262634;border:0;border-radius:99px;padding:11px 18px;cursor:pointer}
+#run,#out{display:none}
+.prog{height:8px;background:#262634;border-radius:99px;overflow:hidden;margin:14px 0 6px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--mag));transition:width .4s}
+#msg{color:var(--mut);font-size:15px;min-height:24px}
+.t{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.t:last-child{border-bottom:0}
+.dot{width:12px;height:12px;border-radius:50%;background:#444;flex:none}
+.ok .dot{background:var(--ok)}.warn .dot{background:var(--warn)}.ko .dot{background:var(--ko)}.go1 .dot{background:var(--cy);animation:p 1s infinite}
+@keyframes p{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.go1 .dot{animation:none}.prog i{transition:none}}
+.t .n{flex:1}.t small{display:block;color:var(--mut);font-size:13px}
+.t .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 16px}
+.k{background:#0f0f16;border:1px solid var(--line);border-radius:14px;padding:12px}
+.k span{display:block;font-size:13px;color:var(--mut)}
+.k b{font-size:26px;line-height:1.2}
+.k em{font-style:normal;font-size:13px;color:var(--mut)}
+#verdict{border-left:6px solid var(--mut)}
+#verdict.ok{border-left-color:var(--ok)}#verdict.warn{border-left-color:var(--warn)}#verdict.ko{border-left-color:var(--ko)}
+#verdict h2{font-size:24px}
+#verdict ul{margin:10px 0 0;padding-left:20px}
+pre{white-space:pre-wrap;background:#0f0f16;border:1px solid var(--line);padding:12px;border-radius:10px;font-size:13px;color:#d8d8e2}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.tl{display:flex;flex-wrap:wrap;gap:2px}.tl i{width:6px;height:18px;border-radius:2px;background:var(--ok)}.tl i.w{background:var(--warn)}.tl i.x{background:var(--ko)}
+a.go{display:block;text-align:center;text-decoration:none;background:linear-gradient(90deg,#1faa55,#25d366)}
+#verdict a.go{margin-top:16px}
+.q{padding:12px 0;border-bottom:1px solid var(--line)}.q:last-child{border-bottom:0}
+.q p{margin:0 0 8px;font-weight:600}.q p small{display:block;font-weight:400;color:var(--mut);font-size:14px}
+.q .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:420px}.q .seg .opt{text-align:center;padding:10px 6px}
+.q .opt[data-v=no][aria-pressed=true]{border-color:var(--ko);background:#2a1212}
+.q .fix{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:#2a1212;border:1px solid #ff4d4d66;font-size:15px}
+.q.no .fix{display:block}.q.ns .fix{display:block;background:#2a2312;border-color:#ffb02066}
+.score{display:flex;align-items:center;gap:12px;margin-top:18px;padding:14px 16px;border-radius:14px;background:#0f0f16;border:1px solid var(--line)}
+.score>b{font-size:48px;line-height:1;font-weight:800}.score>span{color:var(--mut);margin-left:-8px;align-self:flex-end;padding-bottom:6px}
+.score>div{flex:1}.sbar{height:10px;border-radius:99px;background:#262634;margin-top:8px;overflow:hidden}.sbar i{display:block;height:100%;border-radius:99px}
+.score.ok>b{color:var(--ok)}.score.ok .sbar i{background:var(--ok)}.score.warn>b{color:var(--warn)}.score.warn .sbar i{background:var(--warn)}.score.ko>b{color:var(--ko)}.score.ko .sbar i{background:var(--ko)}
+.call{margin-top:14px;padding:14px 16px;border-radius:14px;background:linear-gradient(90deg,#2bc0e422,#f0136a22);border:1px solid #2bc0e466}
+.call h3{margin:0 0 6px;font-size:18px}.who{display:flex;gap:12px;padding:8px 0}.who>b{font-size:26px;line-height:1;flex:none}.who p{margin:2px 0 0;color:#d4d4de;font-size:15px}
+.when{margin:0 0 4px;color:var(--mut);font-size:14px}
+.cl{position:relative}
+#clList{position:absolute;left:0;right:0;top:100%;z-index:20;margin-top:4px;max-height:320px;overflow:auto;background:#1e1e2a;border:1px solid var(--line);border-radius:12px;padding:4px;box-shadow:0 12px 30px #0008}
+#clList button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:10px;width:100%;padding:11px 12px;border-radius:9px;cursor:pointer}
+#clList button:hover,#clList button:focus-visible{background:#2a1220;outline:none}#clList button small{color:var(--mut)}
+#clList .free{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+.clsel{display:block;margin-top:6px;color:var(--ok);font-size:14px;min-height:20px}.clsel.no{color:var(--warn)}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 16px 30px}
+footer b{color:var(--ink)}
+@media(max-width:600px){.row2{grid-template-columns:1fr}.big{grid-template-columns:1fr 1fr}section{padding:18px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <img alt="Fiber Telecom" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGUAAAAiCAYAAABGIRcbAAAACXBIWXMAAAsTAAALEwEAmpwYAAAJkWlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4gPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgOS4xLWMwMDEgNzkuYThkNDc1MzQ5LCAyMDIzLzAzLzIzLTEzOjA1OjQ1ICAgICAgICAiPiA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIiB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iIHhtbG5zOnhtcE1NPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvbW0vIiB4bWxuczpzdFJlZj0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL3NUeXBlL1Jlc291cmNlUmVmIyIgeG1sbnM6c3RFdnQ9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZUV2ZW50IyIgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIiB4bWxuczpwaG90b3Nob3A9Imh0dHA6Ly9ucy5hZG9iZS5jb20vcGhvdG9zaG9wLzEuMC8iIHhtbG5zOnRpZmY9Imh0dHA6Ly9ucy5hZG9iZS5jb20vdGlmZi8xLjAvIiB4bWxuczpleGlmPSJodHRwOi8vbnMuYWRvYmUuY29tL2V4aWYvMS4wLyIgeG1wOkNyZWF0b3JUb29sPSJBZG9iZSBQaG90b3Nob3AgQ0MgMjAxNyAoTWFjaW50b3NoKSIgeG1wOkNyZWF0ZURhdGU9IjIwMTYtMDEtMDFUMjI6MDI6MDErMDc6MDAiIHhtcDpNb2RpZnlEYXRlPSIyMDIzLTA3LTI2VDEyOjUzOjAyKzAyOjAwIiB4bXA6TWV0YWRhdGFEYXRlPSIyMDIzLTA3LTI2VDEyOjUzOjAyKzAyOjAwIiB4bXBNTTpJbnN0YW5jZUlEPSJ4bXAuaWlkOjY5Y2FkMjdmLTQ2MDEtNGJmOS1hZDJmLTcyNThhN2JkOTQ4ZSIgeG1wTU06RG9jdW1lbnRJRD0iYWRvYmU6ZG9jaWQ6cGhvdG9zaG9wOjQxZjk3MDNiLWYzNTUtMTE3YS1hZThhLWMyYmNlNTUwYWRmNiIgeG1wTU06T3JpZ2luYWxEb2N1bWVudElEPSJ4bXAuZGlkOjNCNzkzMEQ3QThCRDExRTVBQkIxQ0M3QUVEOTI2QTAzIiBkYzpmb3JtYXQ9ImltYWdlL3BuZyIgcGhvdG9zaG9wOkNvbG9yTW9kZT0iMyIgdGlmZjpPcmllbnRhdGlvbj0iMSIgdGlmZjpYUmVzb2x1dGlvbj0iNzIwMDAwLzEwMDAwIiB0aWZmOllSZXNvbHV0aW9uPSI3MjAwMDAvMTAwMDAiIHRpZmY6UmVzb2x1dGlvblVuaXQ9IjIiIGV4aWY6Q29sb3JTcGFjZT0iNjU1MzUiIGV4aWY6UGl4ZWxYRGltZW5zaW9uPSIxMjIiIGV4aWY6UGl4ZWxZRGltZW5zaW9uPSIzNCI+IDx4bXBNTTpEZXJpdmVkRnJvbSBzdFJlZjppbnN0YW5jZUlEPSJ4bXAuaWlkOjNCNzkzMEQ0QThCRDExRTVBQkIxQ0M3QUVEOTI2QTAzIiBzdFJlZjpkb2N1bWVudElEPSJ4bXAuZGlkOjNCNzkzMEQ1QThCRDExRTVBQkIxQ0M3QUVEOTI2QTAzIi8+IDx4bXBNTTpIaXN0b3J5PiA8cmRmOlNlcT4gPHJkZjpsaSBzdEV2dDphY3Rpb249InNhdmVkIiBzdEV2dDppbnN0YW5jZUlEPSJ4bXAuaWlkOmQ1OTk0OWE5LWM2NmYtNDM4My1iYmY2LWE4MmRjNmY5ZDYxZiIgc3RFdnQ6d2hlbj0iMjAxNy0xMC0xN1QwNTo0NTo1NCswNzowMCIgc3RFdnQ6c29mdHdhcmVBZ2VudD0iQWRvYmUgUGhvdG9zaG9wIENDIDIwMTcgKE1hY2ludG9zaCkiIHN0RXZ0OmNoYW5nZWQ9Ii8iLz4gPHJkZjpsaSBzdEV2dDphY3Rpb249InNhdmVkIiBzdEV2dDppbnN0YW5jZUlEPSJ4bXAuaWlkOjY5Y2FkMjdmLTQ2MDEtNGJmOS1hZDJmLTcyNThhN2JkOTQ4ZSIgc3RFdnQ6d2hlbj0iMjAyMy0wNy0yNlQxMjo1MzowMiswMjowMCIgc3RFdnQ6c29mdHdhcmVBZ2VudD0iQWRvYmUgUGhvdG9zaG9wIDI0LjcgKDIwMjMwNzE4Lm0uMjI0NSBhZmI1ZjAzKSAgKE1hY2ludG9zaCkiIHN0RXZ0OmNoYW5nZWQ9Ii8iLz4gPC9yZGY6U2VxPiA8L3htcE1NOkhpc3Rvcnk+IDxwaG90b3Nob3A6RG9jdW1lbnRBbmNlc3RvcnM+IDxyZGY6QmFnPiA8cmRmOmxpPkM5NUYwNTA2Q0JEMzZEN0E4RTE0QkNGNTY2MjJEMTNEPC9yZGY6bGk+IDxyZGY6bGk+YWRvYmU6ZG9jaWQ6cGhvdG9zaG9wOmY1ZDZjYzE0LWYzNTUtMTE3YS1hZThhLWMyYmNlNTUwYWRmNjwvcmRmOmxpPiA8cmRmOmxpPnV1aWQ6MzM5NkFEMkVDOTA5REQxMTlDMEFBMjNDRDIyQUYxODA8L3JkZjpsaT4gPHJkZjpsaT54bXAuZGlkOjA3REZDREQwMjI0NDExRTQ4QjdGQjY1REU4NDlBNDBGPC9yZGY6bGk+IDxyZGY6bGk+eG1wLmRpZDoxQTFFQ0RGRTBBMUIxMUU2OThBRUQ2NTQ2MEYxNzZFMDwvcmRmOmxpPiA8cmRmOmxpPnhtcC5kaWQ6NGMxYTU0OGQtNmE1OS00NDgwLTk4M2QtNmVjMmQ4ZmY3Zjg1PC9yZGY6bGk+IDwvcmRmOkJhZz4gPC9waG90b3Nob3A6RG9jdW1lbnRBbmNlc3RvcnM+IDwvcmRmOkRlc2NyaXB0aW9uPiA8L3JkZjpSREY+IDwveDp4bXBtZXRhPiA8P3hwYWNrZXQgZW5kPSJyIj8+xg9fpwAABzVJREFUaIHtmn2s1mUZxz8XB3k9KiFZJljYekEsyKYtY2u52tDaJCtzORdWblpTMcJpNWhFZqsZNlttWlGrha4R2pbiUmuljiF5GEyENF5EVOJNxAPx9umP+/55fvx4noeHc87zHKG+27Pf77ru676u++1339d13Q/2Lw6qq9Tr1A7+j96hnyeljAUD3bdjFYNaqPuz6qUt1H/cIlRbqH8zcFZEbG2hjeMOrfxSAE4FftRiG8cdWj0pAFeoF7bBDuoY9Q51Zok3W12ofqIdbegPtHr7KvAcMDEiXumLEnUWcHqd4juAy4DvZHpiRDyl7gBOBq6MiPl9sd8uDG6TnXHArcBX+qjncmBSnbJFwOPAHmAjaSEck2jXpABcoy6IiL/1g64lwAMV3rqIWKeeDOyLiOoOMEh9BxDAMxFxsKpUfQPwLmBbRKypUT4EGA8MA56LiG390JfD0cI4pRaeVof1oa1dWc+8OuXTCkMl3o7M+k+pHWvVD5RkOtQfqntLMl2mSSxk/lzRoXp2b/typI62G9/rQ1uLSXlQnV76Tc3ljSZlj7oyP1VfUjuzzJzMO6D+Vd2c6RVqVMbpxaxnq3pCX8e/Xkfbjf3q+3rZ1q46Ov+SyxtNyhczfU6p3qXq4JLMzCwzLrdT9f2VcZqe6ejbyNdHO8+UAh3AL9RzI2J/L3X8C1hRolc2UecAQET8Q30BOI10fowneWcAs9Rr83sRLowHllWV1Tiz+g0DMSkAk4FZQG+3sj9GxIw+2B+Snwc5NFZ7EdiR39fl5+Y+2OkVBgMv07NS2ok56h8i4ul2GlUvAU7JZBewFngVGElyqa8tvmD1lIFIEQ0CvtZuoxlDgTvVdmQVAOaqq4HfZ3oFsDgi9pICT4CrgRfU5epm4JdtatshGAT8HHhkIIwDU4BrWmxjbX6eDrwzvz8ATC2dad8Avg90A2OA9wJvBIa3uG01Ubh7Z5IOy4FoxC5SSmRDqwyYXN9xpLNkQ0RsryM3DHg7cAKwMSK2tKpNTUG94agc2/7F/QPa+dcZXvO1Tde3jwHnNVl3I/Aw0FvXsAO4CBid6c9HxK97qatpqL8FJgI3R8TrcjEcEgCZ0gbL6HEZG2FmRNzWF+Pqj4EiLtgGTIiImi6oOhdomNaIiGlN2CwW0ScjYlHTjW0jDolTImKlKQ0yp4m6ryX01NHASTVk9kfExpLcYGBsqbyz9D6a5AXVu0KeAny4iXYd86gVPN4CfJr0iTeL2cD1tQrUT0XEwkzeDny5gZ7PqNPqrOBbgfn5/XPAx0jp+dk1bL4HmABsBR6NiD1H6oDpkJ9CWhxPRcRhWQJ1OHB+ltkILC3FNEOAD5G8t2ci4slK3SG5TWNJ474qItaoY0jBdABLImJnvQaeZ0rONcKMkvyNDeSml+TmN3HoP6+OOsIAzsuyXRX+SPXeir6N6uSSTIFpJd752W4Z95gGspC5yJTELOPruexcdX2l7BHTgBf193g4HlP3lejt6pRGHb+thpIyZjSoe6L67yx3tJOielcvJ+XOzH9F/ZW6JtOrzUFqyca0TI9St2TeCvU39qTob84y77ZnUJ83TfxS02SOsiervEn9U0n2vhqLYan6aInert6f26z6eKOOj1CfbTBwdScl19+Q5XozKaoXHM2kqJ323IdcnnlvMv1BUHVSnUm5OtNb1RGZd1PmLcv07ZneYuUrVq/KZXvVMzLvCyU7Y+vYLTLeP810EZJ0101IRkS3ehXwUKPBzwovBq4ssUaTgrW+4C717IjoblK+CPoAfqb+JL8XHuYZwPIa9QqPbhSwyeScFXrGVWQejIgdlfoT8nN1KQBeXCo/i3T+VPFP0tV2kYcrMg/DG2aJI+Jh01bypUZywEeAixsJmOKgzkYyFYwH5gJfbVK+fL37d+ClSnm9O/si1bKLdM9fxssV3bVuTffm54gSr9zPek7Gq/l5WPjRTOp+FinIe0sTsrVwiXoZ8EFqu82NcL16d0QsaUJ2NT3Z3i3AdRGxUx0JvDkins1y+0hfwiTSJDyR+Z3AvcCiiFB9Gyl2ghS7fRS4UJ0cEV3qUOBEUmYZ4EzTX6kW05PP20ftr7PvsHSjV8KMUvm8GuX9hZWWvKCKva4K/5ulegfsuVFcWJJZXpK5UR1u+lN6gd1qd37/eK7z1pIu1V2mM+QW083lE6Wyspf1g5LdAtMyXZyvi6pj3FTaPMcN91TYI9QL1G8Brfyj20RgRoW3DVgPbKrwvwvcQNqqBpHuibrpWfEA00nppAOkeGI3aftdAOwmbVHDsw4BImI9KXB9iLSVjcz6O3KcMhW4m7SVDQW2A98GbirZXZ9/xRm5JdNFBqO7kGn6nlk9FVhFT66qnXgyIs45mgrqSaTteXu9q1u1IyIOlOjBpIncXc/BMG1bnVnvwUrZkFy2o9ZfmFoC9QoHBvcduXX/wzAFOu3CTvV36mkD3e924r/Dc7jDIXmVPAAAAABJRU5ErkJggg==">
+    <span class="net">Rete Breuil-Cervinia - Aosta</span>
+  </div>
+  <div class="hero">
+    <div>
+      <h1>Qualcosa non va? <span>Lo scopriamo in un minuto.</span></h1>
+      <p>Ciao, sono Fibrino! 😄 Ditemi cosa succede, premete il pulsante e controllo io la linea, il telefono e i vostri programmi. Alla fine vi dico di chi è il problema e cosa fare.</p>
+    </div>
+    <div id="heroM"></div>
+  </div>
+</header>
+
+<main>
+  <section id="ask">
+    <div class="pc"><b class="i">🖥️</b><div><b>Fate il test dal PC fisso collegato con il cavo</b>
+      <p>Il Wi‑Fi spesso è più lento e soffre di interferenze (muri, altri dispositivi, distanza dal router): un test fatto in Wi‑Fi può far sembrare guasta una linea che funziona benissimo. Per un risultato affidabile usate sempre il PC fisso col cavo di rete.</p></div></div>
+    <h2>Prima un controllo veloce 🔌</h2>
+    <p class="hint">Andate al rack (l'armadio di rete) e verificate questi due punti: spesso il problema si risolve già qui.</p>
+    <div id="checks"></div>
+    <h2 style="margin-top:22px">Cosa non va?</h2>
+    <p class="hint">Scegliete una o più voci.</p>
+    <div class="opts" id="opts"></div>
+    <div class="row2">
+      <div class="cl"><label for="hotel">Cercate il vostro nome nell'elenco</label><input id="hotel" placeholder="Scrivete qualche lettera…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="clList">
+        <div id="clList" role="listbox" hidden></div><small id="clSel" class="clsel"></small></div>
+      <div><label for="where">Dove succede?</label><input id="where" placeholder="Es. reception, camere, ufficio…"></div>
+    </div>
+    <div style="margin-top:16px"><label>Da quale dispositivo fate il test?</label>
+      <div class="seg" id="dev">
+        <button class="opt" type="button" data-d="cavo" aria-pressed="true">🖥️ PC fisso col cavo</button>
+        <button class="opt" type="button" data-d="wifi" aria-pressed="false">📶 PC in Wi‑Fi</button>
+        <button class="opt" type="button" data-d="tel" aria-pressed="false">📱 Telefono o tablet</button>
+      </div></div>
+    <button class="go" id="go" disabled>Avvia il test</button>
+  </section>
+
+  <section id="run">
+    <h2 id="runTitle">Test in corso…</h2>
+    <div class="prog"><i id="bar"></i></div>
+    <div id="msg"></div>
+    <div id="list" style="margin-top:10px"></div>
+  </section>
+
+  <div id="out">
+    <section id="verdict"></section>
+    <section>
+      <h2>I numeri della vostra linea</h2>
+      <p class="hint" id="srv"></p>
+      <div class="big" id="kpi"></div>
+      <div id="list2"></div>
+    </section>
+    <section>
+      <h2>Il problema va e viene?</h2>
+      <p class="hint">Lasciate la pagina aperta: controllo la linea ogni 2 secondi per 5 minuti e conto ogni interruzione.</p>
+      <button class="sec" id="monBtn">Avvia il monitoraggio di 5 minuti</button>
+      <div id="monOut" style="display:none;margin-top:12px">
+        <div class="big" id="monK"></div>
+        <div class="tl" id="monTl"></div>
+        <p class="hint" id="monMsg" style="margin-top:10px"></p>
+      </div>
+    </section>
+    <section>
+      <h2>Riepilogo per l'assistenza</h2>
+      <p class="hint">Mandatelo a Maximilian: ci serve per aiutarvi.</p>
+      <a class="go wa" href="#" target="_blank" rel="noopener">Invia il riepilogo a Maximilian su WhatsApp</a>
+      <p class="hint" style="margin:8px 0 14px">Si apre WhatsApp con il testo già scritto: premete solo Invia. Numero: 334 999 2727</p>
+      <pre id="report"></pre>
+      <div class="acts">
+        <button class="sec" id="copy">Copia riepilogo</button>
+        <button class="sec" id="again">Rifai il test</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>Assistenza <b>Rete Breuil-Cervinia - Aosta</b> · Fiber Telecom · Referente: <b>Maximilian Noussan</b></footer>
+
+<script>
+{
+/* ================= CONFIGURAZIONE =================
+   Server da controllare. Aggiungete qui il gestionale e i siti
+   della struttura, e l'indirizzo web del server VoIP se ne ha uno. */
+const CONFIG = {
+  fibertelecom: "https://www.fibertelecom.it/assets/img/favicon.png",
+  voip: [ /* { name:"Centralino VoIP", url:"https://..." } */ ],
+  sites: [            // siti più usati, per vedere se "Internet" si apre davvero
+    { name: "Google", url: "https://www.google.it" },
+    { name: "YouTube", url: "https://www.youtube.com" },
+    { name: "WhatsApp Web", url: "https://web.whatsapp.com" },
+    { name: "Facebook", url: "https://www.facebook.com" },
+    { name: "Instagram", url: "https://www.instagram.com" },
+    { name: "Booking.com", url: "https://www.booking.com" },
+    { name: "La Stampa", url: "https://www.lastampa.it" },
+    { name: "Radio Deejay", url: "https://www.deejay.it" },
+    { name: "Cervinia", url: "https://www.cervinia.it" },
+    // Streaming e TV (per gli ospiti)
+    { g: "tv", name: "Netflix", url: "https://www.netflix.com" },
+    { g: "tv", name: "Prime Video", url: "https://www.primevideo.com" },
+    { g: "tv", name: "Disney+", url: "https://www.disneyplus.com" },
+    { g: "tv", name: "DAZN", url: "https://www.dazn.com" },
+    { g: "tv", name: "HBO Max", url: "https://www.hbomax.com" },
+    { g: "tv", name: "RaiPlay", url: "https://www.raiplay.it" },
+    { g: "tv", name: "Mediaset Infinity", url: "https://mediasetinfinity.mediaset.it" },
+    { g: "tv", name: "NOW / Sky", url: "https://www.nowtv.it" },
+    { g: "tv", name: "Spotify", url: "https://open.spotify.com" },
+    // Lavoro
+    { g: "work", name: "Microsoft 365 / Outlook", url: "https://outlook.office.com" },
+    { g: "work", name: "Microsoft Teams", url: "https://teams.microsoft.com" },
+    { g: "work", name: "Zoom", url: "https://zoom.us" },
+    { g: "work", name: "Gmail", url: "https://mail.google.com" }
+  ],
+  apps: [ /* { name:"Gestionale", url:"https://..." }, { name:"Sito dell'hotel", url:"https://..." } */ ],
+  speed: "https://speed.cloudflare.com",
+  pingSec: 30,         // durata (secondi) della misura di latenza e pacchetti persi
+  ftAsn: [41327, 196753, 208018],   // reti (AS) di Fiber Telecom
+  monitorMin: 5        // durata del monitoraggio continuo
+};
+/* ================================================== */
+/* Link personalizzato per ogni cliente:
+   .../test-connessione-cervinia/?3cx=nomecliente.3cx.eu:5001&gestionale=https://...  */
+{
+  const q = new URLSearchParams(location.search), fix = u => /^https?:\/\//i.test(u) ? u : "https://" + u;
+  if (q.get("3cx")) CONFIG.voip.push({ name: "Server centralino 3CX", url: fix(q.get("3cx")) });
+  if (q.get("gestionale")) CONFIG.apps.push({ name: "Gestionale / software", url: fix(q.get("gestionale")) });
+}
+
+/* Fibrino, il router simpatico. mood: "laugh" | "meh" | "sad" */
+function mascot(mood, cls) {
+  const g = "fg" + cls.replace(/\W/g, "");
+  const eyes = mood === "laugh"
+    ? '<path d="M38 60q6-8 12 0M70 60q6-8 12 0" stroke="#1a0a12" stroke-width="4" fill="none" stroke-linecap="round"/>'
+    : '<circle cx="44" cy="60" r="5" fill="#1a0a12"/><circle cx="76" cy="60" r="5" fill="#1a0a12"/><circle cx="46" cy="58" r="1.6" fill="#fff"/><circle cx="78" cy="58" r="1.6" fill="#fff"/>';
+  const brows = mood === "sad" ? '<path d="M36 50l14 4M84 50l-14 4" stroke="#1a0a12" stroke-width="3.5" stroke-linecap="round"/>' :
+                mood === "meh" ? '<path d="M37 50h13M70 49l14 -3" stroke="#1a0a12" stroke-width="3.5" stroke-linecap="round"/>' : '';
+  const mouth = mood === "laugh"
+    ? '<g class="mouth"><path d="M42 72q18 26 36 0z" fill="#5a0b24"/><path d="M50 84q10 6 20 0q-4-6-10-6t-10 6z" fill="#ff7aa8"/><path d="M44 72h32" stroke="#fff" stroke-width="3"/></g>'
+    : mood === "meh" ? '<path d="M46 80q8-4 14 0t14-2" stroke="#1a0a12" stroke-width="4" fill="none" stroke-linecap="round"/>'
+    : '<path d="M46 84q14-12 28 0" stroke="#1a0a12" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M84 54q4 8 0 12q-4-4 0-12z" fill="#7fd8ff"/>';
+  return `<svg class="${cls}" viewBox="0 0 152 130" role="img" aria-label="Fibrino, la mascotte">
+  <defs><linearGradient id="${g}" x1="0" x2="1"><stop offset="0" stop-color="#f0136a"/><stop offset="1" stop-color="#ff3600"/></linearGradient></defs>
+  <path d="M34 34L24 6M86 34L96 6" stroke="#ddd" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="24" cy="6" r="5" fill="#2bc0e4"/><circle cx="96" cy="6" r="5" fill="#2bc0e4"/>
+  ${mood === "laugh" ? '<path d="M8 50q-6 -14 6 -20" stroke="url(#'+g+')" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M112 50q6 -14 -6 -20" stroke="url(#'+g+')" stroke-width="7" fill="none" stroke-linecap="round"/>'
+    : '<path d="M10 70q-4 12 6 16M110 70q4 12 -6 16" stroke="url(#'+g+')" stroke-width="7" fill="none" stroke-linecap="round"/>'}
+  <rect x="12" y="30" width="96" height="76" rx="26" fill="url(#${g})"/>
+  <rect x="22" y="40" width="76" height="56" rx="20" fill="#ffd9e6"/>
+  <circle cx="34" cy="74" r="6" fill="#ff8fb3" opacity=".7"/><circle cx="86" cy="74" r="6" fill="#ff8fb3" opacity=".7"/>
+  ${eyes}${brows}${mouth}
+  <circle class="led" cx="40" cy="100" r="3" fill="#2fd27a"/><circle class="led led2" cx="52" cy="100" r="3" fill="#2bc0e4"/><circle class="led" cx="64" cy="100" r="3" fill="#2fd27a"/>
+  <rect x="34" y="106" width="12" height="16" rx="5" fill="#a00d48"/><rect x="74" y="106" width="12" height="16" rx="5" fill="#a00d48"/>
+  ${mood === "laugh" ? '<text x="100" y="30" font-size="14" font-weight="800" fill="#2bc0e4" font-family="Open Sans,sans-serif">ah ah!</text>' : ''}
+</svg>`;
+}
+
+const OPTS = [
+  ["noint",  "🚫", "Internet non va proprio"],
+  ["slow",   "🐢", "Va tutto lento"],
+  ["voip",   "📞", "Telefono / centralino 3CX: cade, gracchia, non si sente"],
+  ["app",    "💻", "Un programma o software non funziona"],
+  ["site",   "🌐", "Un sito non si apre"],
+  ["wifi",   "📶", "Wi‑Fi in camera o per gli ospiti"],
+  ["video",  "🎥", "Videochiamate che scattano"],
+  ["other",  "🤷", "Altro / non so"]
+];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const picked = new Set();
+const CHECKS = [
+  ["power", "Gli apparati nel rack (anche quelli Fiber Telecom) sono alimentati e accesi?", "Andate al rack (armadio di rete): prese, ciabatte/PDU e interruttori accesi, apparati FT con le luci accese.",
+   "Senza corrente la linea non può arrivare: verificate nel rack prese, ciabatte/PDU e alimentatori, riaccendete gli apparati (anche quelli Fiber Telecom) e aspettate 5 minuti. Se restano spenti, fate comunque il test e mandate il risultato a Maximilian.",
+   "Guardate nel rack: se gli apparati (anche quelli FT) hanno le luci spente, manca la corrente."],
+  ["fw", "Il vostro firewall nel rack è acceso?", "Verificate nel rack che il vostro firewall sia alimentato e acceso.",
+   "Il firewall è il cancello della vostra rete: se è spento o senza corrente, Internet non passa. Verificate l'alimentazione nel rack, accendetelo (o riavviatelo) e aspettate qualche minuto.",
+   "Se non sapete qual è il firewall nel rack, va bene così: il test ci aiuterà a capirlo."]
+];
+const ANS = { si: "Sì", no: "No", ns: "Non so" }, chk = {};
+$("checks").innerHTML = CHECKS.map(([id, q, sub]) => `<div class="q" id="q-${id}"><p>${q}<small>${sub}</small></p>
+  <div class="seg">${Object.entries(ANS).map(([v, t]) => `<button class="opt" type="button" data-q="${id}" data-v="${v}" aria-pressed="false">${t}</button>`).join("")}</div>
+  <div class="fix" id="f-${id}"></div></div>`).join("");
+$("checks").onclick = e => {
+  const b = e.target.closest(".opt"); if (!b) return;
+  const id = b.dataset.q, v = b.dataset.v, c = CHECKS.find(x => x[0] === id);
+  chk[id] = v;
+  b.parentNode.querySelectorAll(".opt").forEach(x => x.setAttribute("aria-pressed", x === b));
+  $("q-" + id).className = "q " + (v === "si" ? "" : v);
+  $("f-" + id).textContent = v === "no" ? "👉 " + c[3] : v === "ns" ? "💡 " + c[4] : "";
+  canGo();
+};
+function canGo() { if ($("go")) $("go").disabled = !picked.size || CHECKS.some(c => !chk[c[0]]) || !cliente; }
+$("heroM").innerHTML = mascot("laugh", "mascot");
+const COLO = {MXP:"Milano",LIN:"Milano",TRN:"Torino",ZRH:"Zurigo",GVA:"Ginevra",FCO:"Roma",MRS:"Marsiglia",FRA:"Francoforte",PAR:"Parigi",CDG:"Parigi",VIE:"Vienna",MUC:"Monaco"};
+
+$("opts").innerHTML = OPTS.map(([id, e, t]) =>
+  `<button class="opt" type="button" data-id="${id}" aria-pressed="false"><b>${e}</b>${t}</button>`).join("");
+$("opts").onclick = e => {
+  const b = e.target.closest(".opt"); if (!b) return;
+  const on = b.getAttribute("aria-pressed") !== "true";
+  b.setAttribute("aria-pressed", on);
+  on ? picked.add(b.dataset.id) : picked.delete(b.dataset.id);
+  canGo();
+};
+let dev = "cavo";
+const DEV = { cavo: "PC fisso col cavo", wifi: "PC in Wi‑Fi", tel: "Telefono/tablet (Wi‑Fi)" };
+$("dev").onclick = e => {
+  const b = e.target.closest(".opt"); if (!b) return;
+  dev = b.dataset.d;
+  $("dev").querySelectorAll(".opt").forEach(x => x.setAttribute("aria-pressed", x === b));
+};
+/* Elenco clienti: solo nome e codice */
+const CLIENTI = [["3 Chalet", "CRV044"], ["Bergman", "CRV046"], ["Casa del Golf", "CRV042"], ["Casa Lombard", "CRV058"], ["Cervino SpA", "CRV040"], ["Chalet Francois", "CRV025"], ["Cime Bianche Chalet", "CRV069"], ["COC - Centro Ortopedico Traumatologico Cervinia", "CRV070"], ["Davide Odisio", "CRV054"], ["Emanuele Sinfonico", "CRV068"], ["Excelsior Planet", "CRV016"], ["Fior di Roccia", "CRV057"], ["Fishing Club", "CRV019"], ["Grand Hotel Cervino", "CRV045"], ["Gros Cidac 1", "CRV066"], ["Gros Cidac 2 (Casa Lombard)", "CRV062"], ["Hotel Astoria", "CRV020"], ["Hotel Base 3", "CRV022"], ["Hotel Breithorn", "CRV011"], ["Hotel Bucaneve", "CRV050"], ["Hotel Chalet Valdotain", "CRV024"], ["Hotel Compagnoni", "CRV052"], ["Hotel Edelweiss", "CRV008"], ["Hotel Europa", "CRV009"], ["Hotel Jumeaux", "CRV017"], ["Hotel La Fenice", "CRV023"], ["Hotel Marmore", "CRV012"], ["Hotel Meuble Joly", "CRV014"], ["Hotel Mignon", "CRV003"], ["Hotel Miravidi", "CRV015"], ["Hotel Mon Reve", "CRV010"], ["Hotel Nord Boschetto", "CRV005"], ["Hotel Principe delle Nevi", "CRV007"], ["Hotel Saint Hubertus", "CRV004"], ["La Cresta Chalet", "CRV002"], ["La Luge", "CRV031"], ["Les Neiges d'Antan", "CRV029"], ["Lidia Pellissier", "CRV048"], ["Lorenzo Pozzi", "CRV060"], ["Mara Pavone", "CRV036"], ["Maria Pia Bettiol", "CRV032"], ["Mastroianni", "CRV037"], ["Mauro Fosson", "CRV034"], ["Mauro Joyeusaz", "CRV035"], ["Noussan Max", "CRV001"], ["Radio Deejay", "CRV018"], ["Red Fox", "CRV013"], ["Residence Perreres", "CRV038"], ["Ristorante Love", "CRV027"], ["Ristorante Ymeletrob", "CRV026"], ["Rocce Nere Case Dipendenti Perreres", "CRV039"], ["Rocce Nere Ristorante", "CRV047"], ["Scuola di Sci del Cervino", "CRV033"], ["Sky Bar Plan Maison Valtur", "CRV065"], ["Speed Opening", "CRV041"], ["Super G - Five", "CRV028"], ["The Glow", "CRV059"], ["The Glow Appartamenti", "CRV071"], ["Uffici Scuola Sci", "CRV053"], ["Valtur", "CRV021"], ["Villa Chiarina", "CRV064"], ["Villa Freddolina", "CRV006"], ["Ville Perreres", "CRV063"]];
+let cliente = null;   // { n, k, free }
+const norm = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+function pickCl(c) {
+  cliente = c; $("hotel").value = c.n; $("clList").hidden = true; $("hotel").setAttribute("aria-expanded", "false");
+  $("clSel").className = "clsel" + (c.free ? " no" : "");
+  $("clSel").textContent = c.free ? "Non siete nell'elenco: useremo «" + c.n + "»" : "✓ " + c.n + (c.k ? " · codice " + c.k : "");
+  try { localStorage.setItem("ft_cl", JSON.stringify(c)); } catch (e) {}
+  canGo();
+}
+function showCl() {
+  const q = norm($("hotel").value), box = $("clList");
+  if (cliente && $("hotel").value !== cliente.n) { cliente = null; $("clSel").textContent = ""; canGo(); }
+  if (!q) { box.hidden = true; return; }
+  const m = CLIENTI.filter(([n, k]) => norm(n + " " + k).includes(q)).slice(0, 8);
+  box.innerHTML = m.map(([n, k], i) => `<button type="button" role="option" data-i="${CLIENTI.findIndex(x => x[0] === n)}"><span>${esc(n)}</span><small>${esc(k)}</small></button>`).join("") +
+    `<button type="button" class="free" data-free="1">Non trovo il mio nome: uso «${esc($("hotel").value.trim())}»</button>`;
+  box.hidden = false; $("hotel").setAttribute("aria-expanded", "true");
+}
+$("hotel").addEventListener("input", showCl);
+$("hotel").addEventListener("focus", showCl);
+$("clList").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.free) { const t = $("hotel").value.trim(); if (t) pickCl({ n: t, k: "", free: true }); return; }
+  const [n, k] = CLIENTI[+b.dataset.i]; pickCl({ n, k });
+});
+document.addEventListener("click", e => { if (!e.target.closest(".cl")) $("clList").hidden = true; });
+try { const s = JSON.parse(localStorage.getItem("ft_cl") || "null"); if (s && s.n) pickCl(s); } catch (e) {}
+
+/* ---------- strumenti di misura ---------- */
+async function timed(url, opt = {}, ms = 8000) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+  const u = url + (url.includes("?") ? "&" : "?") + "_t=" + Date.now() + Math.random().toString(36).slice(2, 6);
+  const t0 = performance.now();
+  try {
+    const r = await fetch(u, { cache: "no-store", signal: c.signal, ...opt });
+    if (opt.read) await r.arrayBuffer();
+    return { ok: true, ms: performance.now() - t0 };
+  } catch (e) { return { ok: false, timeout: e.name === "AbortError" }; }
+  finally { clearTimeout(t); }
+}
+const reach = async url => { let r = await timed(url, { mode: "no-cors" }); if (!r.ok) r = await timed(url, { mode: "no-cors" }); return r; };
+
+/* Prove continue per "sec" secondi (4 al secondo).
+   Un browser usa TCP: un pacchetto perso viene rispedito e si vede come un ritardo improvviso.
+   Contiamo quindi come persi sia le risposte mai arrivate (timeout) sia i picchi anomali
+   (oltre 3 volte la mediana e +200 ms), che sono la firma di un pacchetto ritrasmesso. */
+async function pingSeries(url, sec, onStep) {
+  const v = []; let lost = 0, n = 0; const end = performance.now() + sec * 1000;
+  while (performance.now() < end) {
+    const r = await timed(url, { mode: "no-cors" }, 2000);
+    n++; r.ok ? v.push(r.ms) : lost++;
+    onStep && onStep(Math.max(0, Math.ceil((end - performance.now()) / 1000)), n);
+    await sleep(Math.max(0, 250 - (r.ms || 0)));
+  }
+  if (!v.length) return { ok: false, loss: 100, n, lost };
+  const s = v.length > 1 ? v.slice(1) : v;              // la prima apre la connessione
+  const so = [...s].sort((a, b) => a - b), med = so[Math.floor(so.length / 2)];
+  const spikes = s.filter(x => x > Math.max(med * 3, med + 200)).length;
+  const jit = s.length > 1 ? s.slice(1).reduce((a, b, i) => a + Math.abs(b - s[i]), 0) / (s.length - 1) : 0;
+  return { ok: true, ms: Math.round(so[0]), avg: Math.round(med), jitter: Math.round(jit), n, lost, spikes,
+           loss: Math.round((lost + spikes) / n * 1000) / 10 };
+}
+
+// Latenza "sotto carico": misura il ping mentre la linea è occupata dal download/upload
+function loadedPinger() {
+  const v = []; let on = true;
+  (async () => { await sleep(600); while (on) { const r = await timed(CONFIG.speed + "/__down?bytes=0", { mode: "no-cors" }, 2500); if (on && r.ok) v.push(r.ms); await sleep(150); } })();
+  return () => { on = false; if (v.length < 3) return null; const so = [...v].sort((a, b) => a - b); return Math.round(so[Math.floor(so.length / 2)]); };
+}
+async function dnsExists(host) {
+  try {
+    const c = new AbortController(); setTimeout(() => c.abort(), 5000);
+    const j = await (await fetch("https://dns.google/resolve?name=" + encodeURIComponent(host) + "&type=A", { cache: "no-store", signal: c.signal })).json();
+    return j.Status === 0 && (j.Answer || []).length > 0;
+  } catch (e) { return null; }
+}
+async function ispInfo() {
+  try {
+    const j = await (await timed2("https://ipwho.is/")).json();
+    if (!j || j.success === false) return {};
+    const c = j.connection || {};
+    return { asn: c.asn, isp: c.isp || c.org, city: j.city, ip: j.ip };
+  } catch (e) { return {}; }
+}
+async function timed2(url) { const c = new AbortController(); setTimeout(() => c.abort(), 6000); return fetch(url, { cache: "no-store", signal: c.signal }); }
+
+async function download(onUpd) {
+  let best = 0, bytes = 1e6; const start = performance.now();
+  while (performance.now() - start < 14000) {
+    const r = await timed(CONFIG.speed + "/__down?bytes=" + bytes, { read: true }, 15000);
+    if (!r.ok) break;
+    const s = r.ms / 1000; best = Math.max(best, bytes * 8 / s / 1e6); onUpd(best);
+    if (s > 3 || bytes >= 100e6) break;
+    bytes = Math.min(100e6, bytes * 4);
+  }
+  return best ? { ok: true, mbps: +best.toFixed(1) } : { ok: false };
+}
+async function upload(onUpd) {
+  let best = 0, bytes = 5e5; const start = performance.now();
+  while (performance.now() - start < 10000) {
+    const r = await timed(CONFIG.speed + "/__up", { method: "POST", body: new Uint8Array(bytes), read: true }, 12000);
+    if (!r.ok) break;
+    const s = r.ms / 1000; best = Math.max(best, bytes * 8 / s / 1e6); onUpd(best);
+    if (s > 2.5 || bytes >= 25e6) break;
+    bytes = Math.min(25e6, bytes * 4);
+  }
+  return best ? { ok: true, mbps: +best.toFixed(1) } : { ok: false };
+}
+async function colo() {
+  try {
+    const t = await (await fetch(CONFIG.speed + "/cdn-cgi/trace", { cache: "no-store" })).text();
+    const g = k => (t.match(new RegExp("^" + k + "=(.*)$", "m")) || [])[1];
+    return { colo: g("colo"), ip: g("ip") };
+  } catch (e) { return {}; }
+}
+
+/* ---------- interfaccia del test ---------- */
+let R, steps = 0, done = 0;
+function line(id, name, sub) {
+  $("list").insertAdjacentHTML("beforeend",
+    `<div class="t go1" id="t-${id}"><span class="dot"></span><span class="n">${esc(name)}<small>${esc(sub || "")}</small></span><span class="v" id="v-${id}">…</span></div>`);
+}
+function set(id, state, val) { const e = $("t-" + id); e.className = "t " + state; $("v-" + id).textContent = val; }
+function tick(msg) { done++; $("bar").style.width = Math.min(100, done / steps * 100) + "%"; if (msg) $("msg").textContent = msg; }
+const stOf = (v, w, k) => v <= w ? "ok" : v <= k ? "warn" : "ko";      // più basso è meglio
+const stHi = (v, w, k) => v >= w ? "ok" : v >= k ? "warn" : "ko";      // più alto è meglio
+
+async function run() {
+
+  $("ask").style.display = "none"; $("out").style.display = "none"; $("run").style.display = "block";
+  $("list").innerHTML = ""; $("bar").style.width = "0";
+  R = { when: new Date(), picked: [...picked], dev, chk: { ...chk }, net: {}, voip: [], apps: [], sites: [] };
+  steps = 11 + CONFIG.voip.length + CONFIG.apps.length; done = 0;
+
+  line("g8", "Google DNS 8.8.8.8", "La linea esce su Internet?");
+  $("msg").textContent = "Bussiamo alla porta di Internet… 🚪";
+  R.net.g8 = await reach("https://8.8.8.8/"); set("g8", R.net.g8.ok ? "ok" : "ko", R.net.g8.ok ? Math.round(R.net.g8.ms) + " ms" : "Non risponde"); tick();
+
+  line("dns", "Nomi dei siti (DNS)", "google.com e microsoft.com");
+  const d1 = await reach("https://www.google.com/generate_204"), d2 = d1.ok ? d1 : await reach("https://www.microsoft.com/favicon.ico");
+  R.net.dns = d2; set("dns", d2.ok ? "ok" : "ko", d2.ok ? "OK" : "Non funziona"); tick("Controlliamo la rubrica di Internet (DNS)… 📖");
+
+  line("ft", "Server Fiber Telecom", "fibertelecom.it");
+  R.net.ft = await reach(CONFIG.fibertelecom); set("ft", R.net.ft.ok ? "ok" : "ko", R.net.ft.ok ? Math.round(R.net.ft.ms) + " ms" : "Non risponde"); tick("Salutiamo Fiber Telecom… 👋");
+
+  const online = R.net.g8.ok || R.net.dns.ok;
+  R.g8Blocked = !R.net.g8.ok && R.net.dns.ok;
+  if (R.g8Blocked) set("g8", "warn", "Bloccato? (firewall)");
+  line("ping", "Latenza e pacchetti persi", "Prove continue per " + CONFIG.pingSec + " secondi");
+  $("msg").textContent = "30 secondi di prove continue per scovare i pacchetti persi: è quello che conta per il telefono… 📞";
+  if (online) {
+    const c = await colo(); R.colo = c;
+    R.ping = await pingSeries(CONFIG.speed + "/__down?bytes=0", CONFIG.pingSec, (left, n) => $("v-ping").textContent = left + " s · " + n + " prove");
+    const parts = R.ping.ok ? [stOf(R.ping.avg, 60, 150), stOf(R.ping.jitter, 20, 40), stOf(R.ping.loss, 1, 3)] : ["ko"];
+    const st = parts.includes("ko") ? "ko" : parts.includes("warn") ? "warn" : "ok";
+    set("ping", st, R.ping.ok ? R.ping.avg + " ms · " + R.ping.loss + "% persi" : "Nessuna risposta");
+  } else set("ping", "ko", "Saltato");
+  tick();
+
+  line("isp", "Siete sulla linea Fiber Telecom?", "Operatore della connessione in uso");
+  if (online) {
+    $("msg").textContent = "Vediamo da che strada uscite su Internet… 🛣️";
+    R.isp = await ispInfo();
+    const isFt = R.isp.asn && (CONFIG.ftAsn.includes(+R.isp.asn) || /fiber ?telecom/i.test(R.isp.isp || ""));
+    R.isp.ft = isFt;
+    set("isp", !R.isp.asn ? "warn" : isFt ? "ok" : "ko", !R.isp.asn ? "Non verificabile" : isFt ? "Sì, Fiber Telecom" : "No: " + (R.isp.isp || "AS" + R.isp.asn));
+  } else set("isp", "ko", "Saltato");
+  tick();
+
+  line("down", "Velocità in download", "Ricevere: navigare, scaricare, video");
+  line("up", "Velocità in upload", "Inviare: allegati, backup, videochiamate");
+  if (online) {
+    $("msg").textContent = "Spingiamo sull'acceleratore… 🏎️";
+    let stopL = loadedPinger();
+    R.down = await download(m => $("v-down").textContent = m.toFixed(0) + " Mbit/s…");
+    R.loadDown = stopL();
+    set("down", R.down.ok ? stHi(R.down.mbps, 20, 5) : "warn", R.down.ok ? R.down.mbps + " Mbit/s" : "Non misurabile"); tick();
+    $("msg").textContent = "E ora in salita… ⛰️";
+    stopL = loadedPinger();
+    R.up = await upload(m => $("v-up").textContent = m.toFixed(0) + " Mbit/s…");
+    R.loadUp = stopL();
+    set("up", R.up.ok ? stHi(R.up.mbps, 5, 1) : "warn", R.up.ok ? R.up.mbps + " Mbit/s" : "Non misurabile"); tick();
+  } else { set("down", "ko", "Saltato"); set("up", "ko", "Saltato"); tick(); tick(); }
+
+  line("bloat", "Latenza sotto carico", "Il telefono regge se qualcuno scarica?");
+  const base = (R.ping || {}).avg, worst = Math.max(R.loadDown || 0, R.loadUp || 0);
+  if (base && worst) {
+    R.bloat = Math.max(0, worst - base);
+    set("bloat", stOf(R.bloat, 30, 100), "+" + R.bloat + " ms");
+  } else set("bloat", "warn", "Non misurabile");
+  tick();
+
+  $("msg").textContent = "Controlliamo i vostri programmi… 💻";
+  for (const [kind, arr] of [["voip", CONFIG.voip], ["apps", CONFIG.apps]]) {
+    for (let i = 0; i < arr.length; i++) {
+      const a = arr[i], id = kind + i; line(id, a.name, a.url);
+      const r = await reach(a.url); R[kind].push({ ...a, ...r });
+      set(id, r.ok ? stOf(r.ms, 1500, 4000) : "ko", r.ok ? Math.round(r.ms) + " ms" : (r.timeout ? "Non risponde" : "Irraggiungibile")); tick();
+    }
+  }
+  $("msg").textContent = "Proviamo ad aprire i siti più usati… 📰🎧🏔️";
+  const GRP = { tv: "Streaming e TV", work: "Lavoro e videochiamate" };
+  CONFIG.sites.forEach((a, i) => line("s" + i, a.name, (GRP[a.g] || "Siti") + " · " + a.url.replace("https://", "")));
+  R.fwSusp = null;
+  R.sites = await Promise.all(CONFIG.sites.map(async (a, i) => {
+    const r = await reach(a.url);
+    if (!r.ok) { const h = new URL(a.url).hostname; r.dns = await dnsExists(h); }
+    set("s" + i, r.ok ? stOf(r.ms, 2000, 5000) : "ko", r.ok ? Math.round(r.ms) + " ms" : r.dns === false ? "Nome non trovato" : "Non si apre");
+    return { ...a, ...r };
+  }));
+  tick();
+
+  // DNS: quanti nomi vengono risolti; per quelli che falliscono confrontiamo con il DNS pubblico di Google
+  line("dns2", "DNS e servizi raggiungibili", "Nomi trovati e siti/servizi aperti");
+  const tot = R.sites.length, okN = R.sites.filter(a => a.ok).length;
+  const dnsFail = R.sites.filter(a => !a.ok && a.dns === true).length;    // il nome esiste ma da qui non si apre
+  R.dnsRes = { tot, okN, dnsFail };
+  set("dns2", okN === tot ? "ok" : okN >= tot * 0.8 ? "warn" : "ko", okN + "/" + tot + " risolti");
+  tick();
+  tick("Fatto! ✅");
+  await sleep(400);
+  results();
+}
+
+/* ---------- verdetto ---------- */
+function verdict() {
+  const P = R.picked, n = R.net, p = R.ping || {}, dn = R.down || {}, up = R.up || {};
+  const online = n.g8.ok || n.dns.ok;
+  const badApps = [...R.voip.filter(v => !/3cx/i.test(v.name)), ...R.apps].filter(a => !a.ok).map(a => a.name);
+  const badSites = R.sites.filter(a => !a.ok).map(a => a.name), okSites = R.sites.length - badSites.length;
+  const voipOk = p.ok && p.avg <= 150 && p.jitter <= 30 && p.loss <= 1;
+  const fast = dn.ok && dn.mbps >= 20 && up.ok && up.mbps >= 5;
+  const L = [];   // [stato, titolo, testo, consigli[]]
+
+  const noPow = R.chk.power === "no", noFw = R.chk.fw === "no";
+  if (!online && (noPow || noFw)) return ["ko", noPow ? "Probabile causa: gli apparati non hanno corrente 🔌" : "Probabile causa: il firewall è spento 🧱",
+    "Avete risposto che " + [noPow && "gli apparati nel rack non hanno corrente", noFw && "il firewall è spento"].filter(Boolean).join(" e ") + ", e infatti la linea non esce su Internet.",
+    [noPow && "Controllate nel rack prese, ciabatte/PDU e interruttori e riaccendete gli apparati (anche quelli Fiber Telecom).",
+     noFw && "Accendete o riavviate il firewall.",
+     "Aspettate 5 minuti e rifate il test. Se è ancora rosso, inviate il risultato a Maximilian."].filter(Boolean)];
+  if (!online) return ["ko", "La linea non esce su Internet 😟",
+    "Da questo dispositivo non si raggiunge nulla: né 8.8.8.8 né i siti.",
+    ["Controllate che il cavo sia collegato o di essere sul Wi‑Fi giusto.",
+     "Spegnete il router, contate fino a 30, riaccendetelo e aspettate 3 minuti.",
+     ...(R.dev !== "cavo" ? ["Se possibile provate dal PC fisso col cavo: in Wi‑Fi il problema può essere solo la copertura."] : []),
+     "Rifate il test. Se è ancora rosso chiamate l'assistenza Rete Breuil-Cervinia: in questo caso tocca a noi! 🛠️"]];
+  if (!n.dns.ok) return ["ko", "La linea c'è, ma i nomi dei siti non vengono trovati",
+    "8.8.8.8 risponde, quindi la fibra funziona, ma il DNS (la rubrica di Internet) no.",
+    ["Riavviate il router e rifate il test.", "Se persiste, mandateci il riepilogo qui sotto e dite «problema DNS»."]];
+
+  let st = "ok", title = "La rete Breuil-Cervinia funziona alla grande 💪", tx = [], tips = [];
+  if (R.isp && R.isp.asn && !R.isp.ft) {
+    st = "warn"; title = "Attenzione: non state usando la linea Fiber Telecom";
+    tx.push("Questo dispositivo esce su Internet con <b>" + esc(R.isp.isp || "AS" + R.isp.asn) + "</b>, non con la rete Breuil-Cervinia.");
+    tips.push("Controllate di essere collegati alla rete giusta (non a una linea di riserva, a un hotspot del telefono o a un'altra rete Wi‑Fi).");
+  }
+  if (R.bloat > 100 && (P.includes("voip") || P.includes("video") || P.includes("slow"))) {
+    st = st === "ok" ? "warn" : st;
+    tx.push("Quando la linea è piena, la latenza sale di <b>" + R.bloat + " ms</b>: telefonate e videochiamate gracchiano se qualcuno sta scaricando.");
+    tips.push("Evitate grossi download, backup e aggiornamenti durante l'orario di lavoro, oppure chiedeteci di attivare la priorità per il telefono (QoS) sul router.");
+  }
+  if (P.includes("app") || P.includes("site")) {
+    if (badApps.length) { st = "warn"; title = "La rete funziona: è il server del programma che non risponde";
+      tx.push("Non risponde: <b>" + badApps.map(esc).join(", ") + "</b>. Tutto il resto di Internet arriva bene, quindi non è un guasto della linea.");
+      tips.push("Contattate il fornitore del software o del sito e dite che il loro server non risponde dalla vostra rete."); }
+    else if (CONFIG.apps.length) { tx.push("Anche i vostri programmi rispondono dalla rete."); tips.push("Provate a chiudere e riaprire il programma o a riavviare il PC."); }
+    else { tx.push("Internet funziona: se un software non va, molto probabilmente è un problema del programma o del suo server."); tips.push("Contattate il fornitore del software e dite che dalla vostra rete Internet arriva."); }
+  }
+  if (P.includes("slow") || P.includes("video") || P.includes("wifi")) {
+    if (!fast) { st = st === "ok" ? "warn" : st; title = "La linea risponde, ma la velocità è bassa"; tips.push("Chiudete download, aggiornamenti e backup in corso e rifate il test.", "Se resta bassa mandateci il riepilogo: lo verifichiamo noi."); }
+    else tx.push("Qui la linea viaggia a <b>" + dn.mbps + " Mbit/s</b> in download e <b>" + up.mbps + "</b> in upload: ottimo.");
+    if (P.includes("wifi")) tips.push("Se siete sul Wi‑Fi, rifate il test vicino al router o col cavo: se col cavo va forte, il collo di bottiglia è il Wi‑Fi (copertura o troppi dispositivi), non la fibra.");
+  }
+  const cx = R.voip.find(v => /3cx/i.test(v.name));
+  if (cx && !cx.ok) { st = "warn"; tx.push("Il <b>server del centralino 3CX</b> non risponde, mentre il resto di Internet sì."); tips.push("Contattate chi gestisce il vostro centralino 3CX: il server non risponde dalla vostra rete."); }
+  else if (cx) tx.push("Il server del centralino 3CX risponde (" + Math.round(cx.ms) + " ms).");
+  if (P.includes("voip") || P.includes("video")) {
+    if (!voipOk) { st = "warn"; title = "La linea è instabile: il telefono ne risente";
+      tx.push("Latenza " + (p.avg ?? "?") + " ms, variazione " + (p.jitter ?? "?") + " ms, pacchetti persi " + (p.loss ?? "?") + "%. Per una chiamata pulita servono meno di 150 ms, 30 ms e 1%.");
+      tips.push("Rifate il test tra qualche minuto: se resta giallo/rosso mandateci il riepilogo."); }
+    else { tx.push("Latenza " + p.avg + " ms e " + p.loss + "% di pacchetti persi: la linea è perfetta per il telefono."); if (!cx || cx.ok) tips.push("Se le chiamate hanno ancora problemi, riavviate i telefoni e fate controllare il centralino 3CX."); }
+  }
+  if (P.includes("noint")) { tx.push("Da questo dispositivo Internet funziona."); tips.push("Se un altro PC o telefono non naviga, il problema è su quel dispositivo o sul suo Wi‑Fi: riavviatelo e verificate la rete a cui è collegato."); }
+  if (R.sites.length) {
+    if (!badSites.length) tx.push("Si aprono tutti i " + R.sites.length + " siti e servizi provati: Google, La Stampa, Deejay, Cervinia, Netflix, Disney+, DAZN, HBO Max, Teams, Zoom…");
+    else if (okSites >= R.sites.length / 2) {
+      const tvBad = R.sites.some(a => !a.ok && a.g === "tv");
+      if (badSites.length >= 2 || tvBad) {
+        R.fwSusp = badSites;
+        tx.push("Non si aprono: <b>" + badSites.map(esc).join(", ") + "</b>. Gli altri " + okSites + " siti sì, quindi la linea funziona.<br><br>⚠️ <b>Attenzione: potrebbe essere il vostro firewall.</b> Succede spesso: dal PC col cavo Netflix, Disney+, DAZN o altri siti non si aprono, mentre dal Wi‑Fi o dal telefono sì. Vuol dire che la linea funziona e che è il firewall (o il filtro contenuti) della vostra rete a bloccarli. La linea Fiber Telecom non blocca nessun sito.");
+        tips.unshift("Aprite lo stesso sito dal telefono (in Wi‑Fi o in 4G): se lì si apre e dal PC col cavo no, è il vostro firewall. Chiedete al vostro tecnico di rete di sbloccarlo.");
+      } else {
+        tx.push("Non si apre: <b>" + badSites.map(esc).join(", ") + "</b>. Gli altri " + okSites + " siti sì, quindi il problema è di quel sito, non della linea.");
+        tips.push("Riprovate più tardi: quando un solo sito non si apre, di solito è un problema del sito stesso. Se dal telefono invece si apre, può essere il vostro firewall a bloccarlo.");
+      }
+    } else {
+      st = "ko"; title = "Molti siti non si aprono";
+      tx.push("Si aprono solo " + okSites + " siti su " + R.sites.length + ". Potrebbe esserci un blocco (firewall, filtro contenuti o antivirus) su questo dispositivo o sul router.");
+      R.fwSusp = badSites;
+      tips.push("Aprite lo stesso sito dal telefono (in Wi‑Fi o in 4G): se lì si apre e dal PC col cavo no, è il vostro firewall. Chiedete al vostro tecnico di rete di sbloccarlo.");
+      tips.push("Provate da un altro PC: se lì funziona, il blocco è su questo computer. Altrimenti mandateci il riepilogo.");
+    }
+  }
+  if (R.g8Blocked) {
+    tx.push("<br><br>🧱 <b>8.8.8.8 non risponde, ma i siti sì:</b> la linea funziona. Molti firewall bloccano il ping e le prove dirette verso 8.8.8.8 (il DNS di Google) per sicurezza: è normale e non è un guasto. Se però vi serve, chiedete al vostro tecnico di rete di controllare le regole del firewall.");
+    R.fwSusp = (R.fwSusp || []).concat(["8.8.8.8"]);
+  }
+  if (!tx.length) tx.push("Linea, telefono e velocità sono tutti a posto.");
+  if (R.isp && R.isp.asn && !R.isp.ft) title = "Attenzione: non state usando la linea Fiber Telecom";
+  if (R.dev !== "cavo") {
+    tx.push("<br><br>⚠️ <b>Attenzione: il test è stato fatto in Wi‑Fi.</b> Il Wi‑Fi può essere più lento e avere interferenze, quindi questi numeri potrebbero non rappresentare la vera linea.");
+    tips.unshift("Rifate il test dal <b>PC fisso collegato con il cavo</b>: è l'unico modo per sapere se il problema è la linea o il Wi‑Fi.");
+  }
+  if (!tips.length) tips.push("Se il problema torna, rifate il test in quel momento e mandateci il riepilogo.");
+  return [st, title, tx.join(" "), tips];
+}
+
+/* Punteggio 0-100 della linea */
+function score() {
+  const n = R.net, p = R.ping || {}, lin = (v, good, bad) => v == null ? 0 : Math.max(0, Math.min(1, (bad - v) / (bad - good)));
+  if (!(n.g8.ok || n.dns.ok)) return { tot: 0, parts: [] };
+  const parts = [
+    ["Connessione e DNS", 20, (n.g8.ok || n.ft.ok ? 0.5 : 0) + (n.dns.ok ? 0.5 : 0)],
+    ["Download", 15, R.down?.ok ? Math.min(1, R.down.mbps / 20) : 0],
+    ["Upload", 10, R.up?.ok ? Math.min(1, R.up.mbps / 5) : 0],
+    ["Latenza", 15, p.ok ? lin(p.avg, 60, 200) : 0],
+    ["Pacchetti persi", 20, p.ok ? lin(p.loss, 1, 5) : 0],
+    ["Sotto carico", 10, R.bloat != null ? lin(R.bloat, 30, 200) : 0.5],
+    ["Siti più usati", 10, R.sites.length ? R.sites.filter(a => a.ok).length / R.sites.length : 1]
+  ];
+  return { tot: Math.round(parts.reduce((a, [, w, f]) => a + w * f, 0)), parts };
+}
+const grade = t => t >= 90 ? ["Ottima", "😄", "ok"] : t >= 75 ? ["Buona", "🙂", "ok"] : t >= 50 ? ["Così così", "😐", "warn"] : ["Problemi", "😟", "ko"];
+
+/* Se la linea è a posto: chi chiamare per il problema rimasto */
+function whoToCall() {
+  const P = R.picked, w = [];
+  if (R.fwSusp && R.fwSusp.length) w.push(["🧱", "Il vostro tecnico di rete: controlli il firewall", "Non si aprono " + R.fwSusp.join(", ") + " mentre il resto di Internet sì. Di solito è il firewall della vostra rete che li blocca (dal Wi‑Fi o dal telefono magari si aprono): fatelo controllare e sbloccare."]);
+  if (P.includes("app")) w.push(["💻", "Il fornitore del software che non funziona", "La linea funziona: è il programma (gestionale, cassa, prenotazioni…) o il suo server che non va. Chiamate chi vi fornisce quel software."]);
+  if (P.includes("voip")) {
+    const cx = R.voip.find(v => /3cx/i.test(v.name));
+    w.push(["📞", "Il fornitore del centralino 3CX", cx && !cx.ok
+      ? "Il server 3CX non risponde mentre il resto di Internet sì: fate controllare il server 3CX a chi lo gestisce."
+      : "La linea regge bene la voce" + (cx ? " e il server 3CX risponde" : "") + ": fate controllare il centralino 3CX e i telefoni a chi li gestisce."]);
+  }
+  if (P.includes("site")) w.push(["🌐", "Il gestore del sito", "Internet funziona: se un sito non si apre, il problema è del sito stesso."]);
+  if (P.some(x => ["wifi", "slow", "video", "noint", "other"].includes(x)) || !w.length)
+    w.push(["🛠️", "Il vostro tecnico di rete", "La linea Fiber Telecom arriva bene fino al rack: il problema è nella rete interna (Wi‑Fi, switch, cavi, PC). Chiamate il vostro tecnico di rete."]);
+  return w;
+}
+
+function results() {
+  let [st, title, tx, tips] = verdict();
+  const sc = score(), [gName, gEmo, gSt] = grade(sc.tot);
+  R.score = sc.tot;
+  const allOk = sc.tot >= 75 && (!R.isp?.asn || R.isp.ft) && st !== "ko";
+  R.call = allOk ? whoToCall() : [];
+  if (allOk) { st = "ok"; title = [...R.voip, ...R.apps].some(a => !a.ok)
+    ? "La linea Fiber Telecom funziona: il problema è altrove 🔎" : "La linea Fiber Telecom funziona bene 💪"; }
+  $("verdict").className = st;
+  $("verdict").innerHTML = mascot(st === "ok" ? "laugh" : st === "warn" ? "meh" : "sad", "mascot vm") + `<p class="when">🕒 Test del ${R.when.toLocaleDateString("it-IT")} alle ${R.when.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}${$("hotel").value ? " · " + esc($("hotel").value) : ""}</p><h2>${title}</h2><p style="margin:0">${tx}</p><ul>${tips.map(t => "<li>" + t + "</li>").join("")}</ul>
+    <div class="score ${gSt}"><b>${sc.tot}</b><span>/100</span><div><strong>Punteggio linea: ${gName} ${gEmo}</strong>
+      <div class="sbar"><i style="width:${sc.tot}%"></i></div></div></div>
+    ${R.call.length ? `<div class="call"><h3>📣 Chi chiamare adesso</h3>${R.call.map(([e, who, why]) => `<div class="who"><b>${e}</b><div><strong>${who}</strong><p>${why}</p></div></div>`).join("")}</div>` : ""}
+    <a class="go wa" href="#" target="_blank" rel="noopener">Invia il risultato a Maximilian su WhatsApp</a>`;
+  const p = R.ping || {}, c = R.colo || {};
+  const mi = c.colo === "MXP" || c.colo === "LIN";
+  $("srv").textContent = c.colo ? "Server di misura: " + (mi ? "Milano ✅" : (COLO[c.colo] || c.colo) + " ⚠ non Milano") + " (" + c.colo + ")" + (c.ip ? " · Il vostro IP: " + c.ip : "") : "";
+  if (R.down?.ok) $("srv").textContent += " · Film in 4K contemporanei: circa " + Math.floor(R.down.mbps / 25);
+  const k = [["Download", R.down?.ok ? R.down.mbps : "—", "Mbit/s"], ["Upload", R.up?.ok ? R.up.mbps : "—", "Mbit/s"],
+             ["Latenza", p.ok ? p.avg : "—", "ms (±" + (p.jitter ?? "–") + ")"], ["Pacchetti persi", p.ok ? p.loss : "—", "%"],
+             ["Sotto carico", R.bloat != null ? "+" + R.bloat : "—", "ms"], ["Operatore", R.isp?.asn ? (R.isp.ft ? "Fiber Telecom" : "Altro") : "—", R.isp?.asn ? "AS" + R.isp.asn : ""]];
+  $("kpi").innerHTML = k.map(([a, b, u]) => `<div class="k"><span>${a}</span><b>${b}</b> <em>${u}</em></div>`).join("");
+  $("list2").innerHTML = $("list").innerHTML.replaceAll('id="', 'data-x="');
+  $("report").textContent = report(title);
+  $("run").style.display = "none"; $("out").style.display = "block";
+  $("verdict").scrollIntoView({ behavior: "smooth" });
+}
+
+function report(title) {
+  const n = R.net, p = R.ping || {}, f = r => r && r.ok ? "OK " + Math.round(r.ms) + " ms" : "KO";
+  const nm = Object.fromEntries(OPTS.map(o => [o[0], o[2]]));
+  return [
+    "TEST RETE BREUIL-CERVINIA - AOSTA — " + R.when.toLocaleString("it-IT"),
+    "Cliente: " + (cliente ? cliente.n + (cliente.k ? " (" + cliente.k + ")" : "") + (cliente.free ? " [non in elenco]" : "") : "-") + "   Dove: " + ($("where").value || "-"),
+    "Problema segnalato: " + R.picked.map(i => nm[i]).join(", "),
+    "Dispositivo usato: " + DEV[R.dev] + (R.dev !== "cavo" ? "  ⚠ NON col cavo" : ""),
+    "Controlli rack: apparati (anche FT) alimentati " + ANS[R.chk.power] + " | firewall acceso " + ANS[R.chk.fw],
+    "",
+    "8.8.8.8: " + (R.g8Blocked ? "BLOCCATO (probabile firewall del cliente, i siti si aprono)" : f(n.g8)) + " | DNS: " + (n.dns.ok ? "OK" : "KO") + " | Fiber Telecom: " + f(n.ft),
+    "Latenza: " + (p.ok ? p.avg + " ms (min " + p.ms + ", jitter " + p.jitter + ")" : "-") + " | Persi: " + (p.ok ? p.loss + "% (" + p.lost + " senza risposta + " + p.spikes + " ritrasmessi su " + p.n + " prove in " + CONFIG.pingSec + " s)" : "-"),
+    "Download: " + (R.down?.ok ? R.down.mbps + " Mbit/s" : "-") + " | Upload: " + (R.up?.ok ? R.up.mbps + " Mbit/s" : "-"),
+    "Latenza sotto carico: " + (R.bloat != null ? "+" + R.bloat + " ms" : "-"),
+    "Operatore: " + (R.isp?.asn ? (R.isp.isp || "") + " (AS" + R.isp.asn + ")" + (R.isp.ft ? "" : "  ⚠ NON Fiber Telecom") : "-") + (R.isp?.city ? " · " + R.isp.city : ""),
+    ...(MON.done ? ["Monitoraggio " + CONFIG.monitorMin + " min: " + MON.n + " prove, " + MON.lost + " perse, " + MON.drops + " interruzioni, picco " + MON.max + " ms"] : []),
+    "Server misura: " + ((R.colo || {}).colo || "-") + ((R.colo || {}).colo && !["MXP", "LIN"].includes(R.colo.colo) ? " ⚠ NON Milano" : " (Milano)") + " | IP: " + ((R.colo || {}).ip || "-"),
+    "Film 4K contemporanei: " + (R.down?.ok ? "circa " + Math.floor(R.down.mbps / 25) : "-"),
+    "DNS: " + (R.dnsRes ? R.dnsRes.okN + "/" + R.dnsRes.tot + " nomi risolti" : "-"),
+    ...[...R.voip, ...R.apps].map(a => a.name + ": " + f(a)),
+    "Siti aperti: " + R.sites.filter(a => a.ok).length + "/" + R.sites.length + (R.sites.some(a => !a.ok) ? " — NON si aprono: " + R.sites.filter(a => !a.ok).map(a => a.name).join(", ") : ""),
+    ...(R.fwSusp && R.fwSusp.length ? ["⚠ Possibile blocco del FIREWALL del cliente (linea OK, alcuni siti/streaming bloccati)"] : []),
+    "",
+    "Punteggio linea: " + (R.score ?? "-") + "/100",
+    "Esito: " + title.replace(/<[^>]+>/g, ""),
+    ...(R.call && R.call.length ? ["Da chiamare: " + R.call.map(c => c[1]).join(", ")] : []),
+    "Dispositivo: " + navigator.userAgent,
+    "",
+    "#FT " + JSON.stringify({ v: 1, c: cliente ? cliente.n : "", k: cliente ? cliente.k : "", t: Math.floor(R.when / 1000),
+      sc: R.score ?? null, dn: R.down?.ok ? R.down.mbps : null, up: R.up?.ok ? R.up.mbps : null, lat: p.ok ? p.avg : null, loss: p.ok ? p.loss : null,
+      asn: R.isp?.asn || null, ip: (R.colo || {}).ip || null, dev: R.dev, pb: R.picked })
+  ].join("\n");
+}
+
+const MON = { n: 0, lost: 0, drops: 0, max: 0, done: false };
+async function monitor() {
+  Object.assign(MON, { n: 0, lost: 0, drops: 0, max: 0, done: false });
+  $("monBtn").disabled = true; $("monOut").style.display = "block"; $("monTl").innerHTML = "";
+  const end = Date.now() + CONFIG.monitorMin * 60000; let run = 0;
+  const draw = () => {
+    $("monK").innerHTML = [["Prove", MON.n, ""], ["Perse", MON.lost, MON.n ? "(" + Math.round(MON.lost / MON.n * 100) + "%)" : ""], ["Interruzioni", MON.drops, ""],
+      ["Picco latenza", MON.max || "—", "ms"]].map(([a, b, u]) => `<div class="k"><span>${a}</span><b>${b}</b> <em>${u}</em></div>`).join("");
+    const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    $("monMsg").textContent = left ? "Ancora " + Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") + "… non chiudete la pagina 🕵️" : "";
+  };
+  while (Date.now() < end) {
+    const r = await timed(CONFIG.speed + "/__down?bytes=0", { mode: "no-cors" }, 2000);
+    MON.n++;
+    const i = document.createElement("i");
+    if (r.ok) { run = 0; MON.max = Math.max(MON.max, Math.round(r.ms)); if (r.ms > 300) i.className = "w"; }
+    else { MON.lost++; run++; i.className = "x"; if (run === 3) MON.drops++; }
+    $("monTl").append(i); draw();
+    await sleep(2000);
+  }
+  MON.done = true; $("monBtn").disabled = false; $("monBtn").textContent = "Ripeti il monitoraggio";
+  $("monMsg").textContent = MON.drops ? "⚠️ La linea si è interrotta " + MON.drops + " volte: mandateci il riepilogo, lo analizziamo noi." :
+    MON.lost ? "Qualche pacchetto perso, ma nessuna interruzione vera. 👍" : "Linea stabile per tutti i " + CONFIG.monitorMin + " minuti. 😄";
+  $("report").textContent = report($("verdict").querySelector("h2").textContent);
+}
+const WA = "393349992727";
+document.addEventListener("click", e => {
+  const a = e.target.closest("a.wa"); if (!a) return;
+  a.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent($("report").textContent);
+});
+$("monBtn").onclick = monitor;
+$("go").onclick = run;
+$("again").onclick = () => { $("out").style.display = "none"; $("ask").style.display = "block"; scrollTo(0, 0); };
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("report").textContent); $("copy").textContent = "Copiato ✔"; }
+  catch (e) { const r = document.createRange(); r.selectNodeContents($("report")); getSelection().removeAllRanges(); getSelection().addRange(r); $("copy").textContent = "Selezionato: premete Ctrl+C"; }
+  setTimeout(() => $("copy").textContent = "Copia riepilogo", 2500);
+};
+}
+</script>
+</body>
+</html>
