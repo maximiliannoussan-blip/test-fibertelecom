@@ -87,7 +87,7 @@ a.go{display:block;text-align:center;text-decoration:none;background:linear-grad
 .score.ok>b{color:var(--ok)}.score.ok .sbar i{background:var(--ok)}.score.warn>b{color:var(--warn)}.score.warn .sbar i{background:var(--warn)}.score.ko>b{color:var(--ko)}.score.ko .sbar i{background:var(--ko)}
 .call{margin-top:14px;padding:14px 16px;border-radius:14px;background:linear-gradient(90deg,#2bc0e422,#f0136a22);border:1px solid #2bc0e466}
 .call h3{margin:0 0 6px;font-size:18px}.who{display:flex;gap:12px;padding:8px 0}.who>b{font-size:26px;line-height:1;flex:none}.who p{margin:2px 0 0;color:#d4d4de;font-size:15px}
-.when{margin:0 0 4px;color:var(--mut);font-size:14px}
+.when{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.when span{padding:6px 12px;border-radius:10px;background:#ffffff10;border:1px solid #ffffff22;font-size:15px}.when b{font-size:17px}.when .wt b{font-size:20px;color:var(--cy)}.when .wc{color:var(--mut)}
 .cl{position:relative}
 #clList{position:absolute;left:0;right:0;top:100%;z-index:20;margin-top:4px;max-height:320px;overflow:auto;background:#1e1e2a;border:1px solid var(--line);border-radius:12px;padding:4px;box-shadow:0 12px 30px #0008}
 #clList button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:10px;width:100%;padding:11px 12px;border-radius:9px;cursor:pointer}
@@ -809,7 +809,7 @@ function results() {
   if (allOk) { st = "ok"; title = [...R.voip, ...R.apps].some(a => !a.ok)
     ? "La linea Fiber Telecom funziona: il problema è altrove 🔎" : "La linea Fiber Telecom funziona bene 💪"; }
   $("verdict").className = st;
-  $("verdict").innerHTML = mascot(st === "ok" ? "laugh" : st === "warn" ? "meh" : "sad", "mascot vm") + `<p class="when">🕒 Test del ${R.when.toLocaleDateString("it-IT")} alle ${R.when.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}${$("hotel").value ? " · " + esc($("hotel").value) : ""}</p><h2>${title}</h2><p style="margin:0">${tx}</p><ul>${tips.map(t => "<li>" + t + "</li>").join("")}</ul>
+  $("verdict").innerHTML = mascot(st === "ok" ? "laugh" : st === "warn" ? "meh" : "sad", "mascot vm") + `<div class="when"><span class="wd">📅 <b>${R.when.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).replace(/^./, c => c.toUpperCase())}</b></span><span class="wt">🕒 <b>${R.when.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}</b></span>${$("hotel").value ? `<span class="wc">🏨 ${esc($("hotel").value)}</span>` : ""}</div><h2>${title}</h2><p style="margin:0">${tx}</p><ul>${tips.map(t => "<li>" + t + "</li>").join("")}</ul>
     <div class="score ${gSt}"><b>${sc.tot}</b><span>/100</span><div><strong>Punteggio linea: ${gName} ${gEmo}</strong>
       <div class="sbar"><i style="width:${sc.tot}%"></i></div></div></div>
     ${R.call.length ? `<div class="call"><h3>📣 Chi chiamare adesso</h3>${R.call.map(([e, who, why]) => `<div class="who"><b>${e}</b><div><strong>${who}</strong><p>${why}</p></div></div>`).join("")}</div>` : ""}
@@ -834,7 +834,8 @@ function report(title) {
   const n = R.net, p = R.ping || {}, f = r => r && r.ok ? "OK " + Math.round(r.ms) + " ms" : "KO";
   const nm = Object.fromEntries(OPTS.map(o => [o[0], o[2]]));
   return [
-    "TEST RETE BREUIL-CERVINIA - AOSTA — " + R.when.toLocaleString("it-IT"),
+    "TEST RETE BREUIL-CERVINIA - AOSTA",
+    "📅 " + R.when.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " · 🕒 ORE " + R.when.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) + " (" + R.when.toLocaleString("it-IT") + ")",
     "Cliente: " + (cliente ? cliente.n + (cliente.k ? " (" + cliente.k + ")" : "") + (cliente.free ? " [non in elenco]" : "") : "-") + "   Dove: " + ($("where").value || "-"),
     "Problema segnalato: " + R.picked.map(i => nm[i]).join(", "),
     "Dispositivo usato: " + DEV[R.dev] + (R.dev !== "cavo" ? "  ⚠ NON col cavo" : ""),
