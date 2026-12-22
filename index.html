@@ -636,8 +636,8 @@ function verdict() {
   const online = n.g8.ok || n.dns.ok;
   const badApps = [...R.voip.filter(v => !/3cx/i.test(v.name)), ...R.apps].filter(a => !a.ok).map(a => a.name);
   const badSites = R.sites.filter(a => !a.ok).map(a => a.name), okSites = R.sites.length - badSites.length;
-  const voipOk = p.ok && p.avg <= 150 && p.jitter <= 30 && p.loss <= 1;
-  const fast = dn.ok && dn.mbps >= 20 && up.ok && up.mbps >= 5;
+  const voipOk = p.ok && p.avg <= 150 && p.jitter <= TH().jit[1] && p.loss <= TH().loss[1];
+  const fast = dn.ok && dn.mbps >= TH().dn[1] && up.ok && up.mbps >= TH().up[1];
   const L = [];   // [stato, titolo, testo, consigli[]]
 
   const noPow = R.chk.power === "no", noFw = R.chk.fw === "no";
@@ -731,16 +731,22 @@ function verdict() {
 }
 
 /* Punteggio 0-100 della linea */
+/* Soglie di riferimento: dal Wi‑Fi o da tablet/telefono è normale avere valori un po' peggiori che col cavo */
+function TH() {
+  const w = R && R.dev && R.dev !== "cavo";
+  return w ? { wifi: true, dn: [50, 10], up: [20, 3], lat: [30, 80, 250], jit: [15, 40], loss: [0.5, 2, 6], bloat: [50, 150, 300] }
+           : { wifi: false, dn: [100, 20], up: [50, 5], lat: [20, 60, 200], jit: [10, 30], loss: [0, 1, 5], bloat: [30, 100, 200] };
+}
 function score() {
   const n = R.net, p = R.ping || {}, lin = (v, good, bad) => v == null ? 0 : Math.max(0, Math.min(1, (bad - v) / (bad - good)));
   if (!(n.g8.ok || n.dns.ok)) return { tot: 0, parts: [] };
   const parts = [
     ["Connessione e DNS", 20, (n.g8.ok || n.ft.ok ? 0.5 : 0) + (n.dns.ok ? 0.5 : 0)],
-    ["Download", 15, R.down?.ok ? Math.min(1, R.down.mbps / 20) : 0],
-    ["Upload", 10, R.up?.ok ? Math.min(1, R.up.mbps / 5) : 0],
-    ["Latenza", 15, p.ok ? lin(p.avg, 60, 200) : 0],
-    ["Pacchetti persi", 20, p.ok ? lin(p.loss, 1, 5) : 0],
-    ["Sotto carico", 10, R.bloat != null ? lin(R.bloat, 30, 200) : 0.5],
+    ["Download", 15, R.down?.ok ? Math.min(1, R.down.mbps / TH().dn[1]) : 0],
+    ["Upload", 10, R.up?.ok ? Math.min(1, R.up.mbps / TH().up[1]) : 0],
+    ["Latenza", 15, p.ok ? lin(p.avg, TH().lat[1], TH().lat[2]) : 0],
+    ["Pacchetti persi", 20, p.ok ? lin(p.loss, TH().loss[1], TH().loss[2]) : 0],
+    ["Sotto carico", 10, R.bloat != null ? lin(R.bloat, TH().bloat[0], TH().bloat[2]) : 0.5],
     ["Siti più usati", 10, R.sites.length ? R.sites.filter(a => a.ok).length / R.sites.length : 1]
   ];
   return { tot: Math.round(parts.reduce((a, [, w, f]) => a + w * f, 0)), parts };
@@ -870,17 +876,19 @@ $("copy").onclick = async () => {
 
 /* Legenda: cosa vuol dire ogni numero, con le soglie e il valore di questo test evidenziato */
 function legendHtml(p, tot) {
+  const t = TH(), f = x => String(x).replace(".", ",");
   const L = [
-    ["Download", R.down?.ok ? R.down.mbps : null, "Mbit/s", "Quanto velocemente ricevete: navigare, scaricare, guardare video.", [["Ottimo", "100 e oltre", v => v >= 100], ["Buono", "20–100", v => v >= 20], ["Basso", "sotto 20", () => true]]],
-    ["Upload", R.up?.ok ? R.up.mbps : null, "Mbit/s", "Quanto velocemente inviate: allegati, backup, videochiamate, telecamere.", [["Ottimo", "50 e oltre", v => v >= 50], ["Buono", "5–50", v => v >= 5], ["Basso", "sotto 5", () => true]]],
-    ["Latenza", p.ok ? p.ms : null, "ms", "Il tempo che un dato impiega ad andare e tornare. Più è bassa, più tutto risponde subito (telefono, giochi, programmi online).", [["Ottima", "sotto 20 ms", v => v < 20], ["Buona", "20–60 ms", v => v < 60], ["Alta", "oltre 60 ms", () => true]]],
-    ["Jitter", p.ok ? p.jitter : null, "ms", "Quanto la latenza cambia da una prova all'altra. Se è basso la linea è regolare: telefonate e musica non saltano.", [["Ottimo", "sotto 10 ms", v => v < 10], ["Buono", "10–30 ms", v => v < 30], ["Alto", "oltre 30 ms", () => true]]],
-    ["Pacchetti persi", p.ok ? p.loss : null, "%", "Quanti dati si perdono per strada. Anche l'1% basta a far gracchiare il telefono.", [["Ottimo", "0%", v => v === 0], ["Accettabile", "sotto 1%", v => v < 1], ["Problema", "1% e oltre", () => true]]],
-    ["Sotto carico", R.bloat, "ms in più", "Quanto sale la latenza quando qualcuno scarica o carica. Se sale tanto, durante un download le telefonate gracchiano.", [["Ottimo", "sotto 30 ms", v => v < 30], ["Buono", "30–100 ms", v => v < 100], ["Alto", "oltre 100 ms", () => true]]],
+    ["Download", R.down?.ok ? R.down.mbps : null, "Mbit/s", "Quanto velocemente ricevete: navigare, scaricare, guardare video.", [["Ottimo", t.dn[0] + " e oltre", v => v >= t.dn[0]], ["Buono", t.dn[1] + "–" + t.dn[0], v => v >= t.dn[1]], ["Basso", "sotto " + t.dn[1], () => true]]],
+    ["Upload", R.up?.ok ? R.up.mbps : null, "Mbit/s", "Quanto velocemente inviate: allegati, backup, videochiamate, telecamere.", [["Ottimo", t.up[0] + " e oltre", v => v >= t.up[0]], ["Buono", t.up[1] + "–" + t.up[0], v => v >= t.up[1]], ["Basso", "sotto " + t.up[1], () => true]]],
+    ["Latenza", p.ok ? p.ms : null, "ms", "Il tempo che un dato impiega ad andare e tornare. Più è bassa, più tutto risponde subito (telefono, giochi, programmi online).", [["Ottima", "sotto " + t.lat[0] + " ms", v => v < t.lat[0]], ["Buona", t.lat[0] + "–" + t.lat[1] + " ms", v => v < t.lat[1]], ["Alta", "oltre " + t.lat[1] + " ms", () => true]]],
+    ["Jitter", p.ok ? p.jitter : null, "ms", "Quanto la latenza cambia da una prova all'altra. Se è basso la linea è regolare: telefonate e musica non saltano.", [["Ottimo", "sotto " + t.jit[0] + " ms", v => v < t.jit[0]], ["Buono", t.jit[0] + "–" + t.jit[1] + " ms", v => v < t.jit[1]], ["Alto", "oltre " + t.jit[1] + " ms", () => true]]],
+    ["Pacchetti persi", p.ok ? p.loss : null, "%", "Quanti dati si perdono per strada. Anche l'1% basta a far gracchiare il telefono.", [["Ottimo", t.loss[0] ? "fino a " + f(t.loss[0]) + "%" : "0%", v => v <= t.loss[0]], ["Accettabile", "sotto " + t.loss[1] + "%", v => v < t.loss[1]], ["Problema", t.loss[1] + "% e oltre", () => true]]],
+    ["Sotto carico", R.bloat, "ms in più", "Quanto sale la latenza quando qualcuno scarica o carica. Se sale tanto, durante un download le telefonate gracchiano.", [["Ottimo", "sotto " + t.bloat[0] + " ms", v => v < t.bloat[0]], ["Buono", t.bloat[0] + "–" + t.bloat[1] + " ms", v => v < t.bloat[1]], ["Alto", "oltre " + t.bloat[1] + " ms", () => true]]],
     ["Punteggio", tot, "/100", "Il voto complessivo della linea, calcolato da tutti i numeri qui sopra.", [["Ottima", "90 e oltre", v => v >= 90], ["Buona", "75–89", v => v >= 75], ["Da controllare", "sotto 75", () => true]]],
   ];
   const cls = ["g", "y", "rr"];
-  return `<div class="lg">${L.map(([n, v, u, d, sc]) => { const hit = v == null ? -1 : sc.findIndex(x => x[2](v));
+  const wn = t.wifi ? `<div class="why" style="margin:8px 0 0">📶 <b>Test fatto ${R.dev === "tel" ? "da telefono o tablet" : "in Wi‑Fi"}:</b> le fasce qui sotto sono più larghe, perché senza cavo è normale avere meno velocità e un po' più di latenza e variazione. Per sapere com'è davvero la linea, rifate il test dal PC fisso col cavo.</div>` : "";
+  return wn + `<div class="lg">${L.map(([n, v, u, d, sc]) => { const hit = v == null ? -1 : sc.findIndex(x => x[2](v));
     return `<div class="r"><div class="n"><b>${n}</b>${v == null ? "<span>—</span>" : `<span class="${cls[hit]}" style="border:0">${v}</span> <small>${u}</small>`}</div>
       <div><div class="d">${d}</div><div class="sc">${sc.map((x, i) => `<i class="${cls[i]}${i === hit ? " on" : ""}">${i === hit ? "<b>" : ""}${x[0]}: ${x[1]}${i === hit ? " ← voi</b>" : ""}</i>`).join("")}</div></div></div>`; }).join("")}</div>
   <div class="why">🤔 <b>Perché la latenza qui è più alta che su Speedtest o col ping?</b><br>
