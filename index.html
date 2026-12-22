@@ -173,7 +173,7 @@ footer b{color:var(--ink)}
     </section>
     <section>
       <h2>Controprova con Speedtest 🏁</h2>
-      <p class="hint">Fate anche il test su Speedtest.net, dal <b>PC fisso col cavo</b>. Il pulsante apre Speedtest già sul server <b>Fiber Telecom SPA – Milano</b>: premete <b>VAI</b> e aspettate la fine. Poi scrivete qui i risultati.</p>
+      <p class="hint">Fate anche il test su Speedtest.net, dal <b>PC fisso col cavo</b>. Il pulsante apre Speedtest già sul server <b>Fiber Telecom SPA – Milano</b>: premete <b>VAI</b> e aspettate la fine. Se Speedtest chiede di conoscere la vostra posizione, potete premere <b>«Non consentire mai»</b>: il server è già scelto e non serve. Poi scrivete qui i risultati.</p>
       <a class="go st" href="https://www.speedtest.net/it/server/25146" target="_blank" rel="noopener">Apri Speedtest sul server Fiber Telecom Milano</a>
       <div class="stf">
         <div><label for="stD">Download (Mbps)</label><input id="stD" inputmode="decimal" placeholder="es. 480"></div>
@@ -390,28 +390,53 @@ const reach = async url => { let r = await timed(url, { mode: "no-cors" }); if (
    Un browser usa TCP: un pacchetto perso viene rispedito e si vede come un ritardo improvviso.
    Contiamo quindi come persi sia le risposte mai arrivate (timeout) sia i picchi anomali
    (oltre 3 volte la mediana e +200 ms), che sono la firma di un pacchetto ritrasmesso. */
+/* Una prova di latenza verso Cloudflare, come fa speed.cloudflare.com:
+   tempo di rete misurato dal browser (Resource Timing) meno il tempo di lavoro del server (Server-Timing). */
+async function cfPing(url, ms = 2000) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+  const u = url + (url.includes("?") ? "&" : "?") + "_p=" + Date.now() + Math.random().toString(36).slice(2, 6);
+  const t0 = performance.now();
+  try {
+    const r = await fetch(u, { cache: "no-store", mode: "cors", signal: c.signal });
+    await r.arrayBuffer();
+    const total = performance.now() - t0;
+    let srv = 0; const st = r.headers.get("server-timing") || "";
+    for (const m of st.matchAll(/cfSpeed\w*;dur=([\d.]+)/g)) srv = Math.max(srv, +m[1]);
+    const e = performance.getEntriesByName(new URL(u, location.href).href).pop();
+    const net = e && e.responseStart > 0 && e.requestStart > 0 ? e.responseStart - e.requestStart : total;
+    return { ok: true, ms: Math.max(0.5, net - srv) };
+  } catch (err) {
+    if (err.name === "AbortError") return { ok: false, timeout: true };
+    const r = await timed(url, { mode: "no-cors" }, ms);   // se il browser blocca la lettura, misura semplice
+    return r.ok ? { ok: true, ms: r.ms } : { ok: false, timeout: r.timeout };
+  } finally { clearTimeout(t); }
+}
+
 async function pingSeries(url, sec, onStep) {
   const v = []; let lost = 0, n = 0; const end = performance.now() + sec * 1000;
   while (performance.now() < end) {
-    const r = await timed(url, { mode: "no-cors" }, 2000);
+    const r = await cfPing(url, 2000);
     n++; r.ok ? v.push(r.ms) : lost++;
     onStep && onStep(Math.max(0, Math.ceil((end - performance.now()) / 1000)), n);
     await sleep(Math.max(0, 250 - (r.ms || 0)));
   }
+  try { performance.clearResourceTimings(); } catch (e) {}
   if (!v.length) return { ok: false, loss: 100, n, lost };
-  const s = v.length > 1 ? v.slice(1) : v;              // la prima apre la connessione
+  const s = v.length > 2 ? v.slice(2) : v;              // le prime aprono la connessione
   const so = [...s].sort((a, b) => a - b), med = so[Math.floor(so.length / 2)];
-  const spikes = s.filter(x => x > Math.max(med * 3, med + 200)).length;
-  const jit = s.length > 1 ? s.slice(1).reduce((a, b, i) => a + Math.abs(b - s[i]), 0) / (s.length - 1) : 0;
-  return { ok: true, ms: Math.round(so[0]), avg: Math.round(med), jitter: Math.round(jit), n, lost, spikes,
-           loss: Math.round((lost + spikes) / n * 1000) / 10 };
+  // jitter: variazione tipica tra prove consecutive (mediana delle differenze, non si fa ingannare da un singolo intoppo del PC)
+  const d = s.slice(1).map((x, i) => Math.abs(x - s[i])).sort((a, b) => a - b);
+  const jit = d.length ? d[Math.floor(d.length / 2)] : 0;
+  const slow = s.filter(x => x > Math.max(med * 4, med + 300)).length;
+  return { ok: true, ms: Math.round(so[0]), avg: Math.round(med), jitter: Math.round(jit * 10) / 10, n, lost, spikes: slow,
+           loss: Math.round(lost / n * 1000) / 10 };
 }
 
 // Latenza "sotto carico": misura il ping mentre la linea è occupata dal download/upload
 function loadedPinger() {
   const v = []; let on = true;
-  (async () => { await sleep(600); while (on) { const r = await timed(CONFIG.speed + "/__down?bytes=0", { mode: "no-cors" }, 2500); if (on && r.ok) v.push(r.ms); await sleep(150); } })();
-  return () => { on = false; if (v.length < 3) return null; const so = [...v].sort((a, b) => a - b); return Math.round(so[Math.floor(so.length / 2)]); };
+  (async () => { await sleep(300); while (on) { const r = await cfPing(CONFIG.speed + "/__down?bytes=0", 2500); if (on && r.ok) v.push(r.ms); await sleep(150); } })();
+  return () => { on = false; if (!v.length) return null; const so = [...v].sort((a, b) => a - b); return Math.round(so[Math.floor(so.length / 2)]); };
 }
 async function dnsExists(host) {
   try {
@@ -430,27 +455,61 @@ async function ispInfo() {
 }
 async function timed2(url) { const c = new AbortController(); setTimeout(() => c.abort(), 6000); return fetch(url, { cache: "no-store", signal: c.signal }); }
 
-async function download(onUpd) {
-  let best = 0, bytes = 1e6; const start = performance.now();
-  while (performance.now() - start < 14000) {
-    const r = await timed(CONFIG.speed + "/__down?bytes=" + bytes, { read: true }, 15000);
-    if (!r.ok) break;
-    const s = r.ms / 1000; best = Math.max(best, bytes * 8 / s / 1e6); onUpd(best);
-    if (s > 3 || bytes >= 100e6) break;
-    bytes = Math.min(100e6, bytes * 4);
+/* Velocità con più connessioni in parallelo (come Speedtest): servono per riempire le linee da 1 Gbit */
+async function download(onUpd, sec = 10, streams = 6) {
+  let bytes = 0, on = true, t0 = performance.now(), warm = null, wBytes = 0, best = 0;
+  const ctl = [];
+  const worker = async () => {
+    while (on) {
+      const c = new AbortController(); ctl.push(c);
+      try {
+        const r = await fetch(CONFIG.speed + "/__down?bytes=25000000&_d=" + Math.random(), { cache: "no-store", signal: c.signal });
+        const rd = r.body.getReader();
+        while (on) { const { done, value } = await rd.read(); if (done) break; bytes += value.length; }
+        if (!on) try { rd.cancel(); } catch (e) {}
+      } catch (e) { if (on) await sleep(200); }
+    }
+  };
+  const ws = Array.from({ length: streams }, worker);
+  let last = bytes, lastT = performance.now();
+  while (performance.now() - t0 < sec * 1000) {
+    await sleep(250);
+    const now = performance.now(), el = (now - t0) / 1000;
+    if (el > 2 && warm == null) { warm = now; wBytes = bytes; }
+    const inst = (bytes - last) * 8 / ((now - lastT) / 1000) / 1e6; last = bytes; lastT = now;
+    const avg = warm ? (bytes - wBytes) * 8 / ((now - warm) / 1000) / 1e6 : inst;
+    best = avg; if (isFinite(inst)) onUpd(warm ? avg : inst);
   }
-  return best ? { ok: true, mbps: +best.toFixed(1) } : { ok: false };
+  on = false; ctl.forEach(c => { try { c.abort(); } catch (e) {} });
+  await Promise.race([Promise.allSettled(ws), sleep(500)]);
+  return bytes > 0 && best > 0 ? { ok: true, mbps: +best.toFixed(1) } : { ok: false };
 }
-async function upload(onUpd) {
-  let best = 0, bytes = 5e5; const start = performance.now();
-  while (performance.now() - start < 10000) {
-    const r = await timed(CONFIG.speed + "/__up", { method: "POST", body: new Uint8Array(bytes), read: true }, 12000);
-    if (!r.ok) break;
-    const s = r.ms / 1000; best = Math.max(best, bytes * 8 / s / 1e6); onUpd(best);
-    if (s > 2.5 || bytes >= 25e6) break;
-    bytes = Math.min(25e6, bytes * 4);
+async function upload(onUpd, sec = 9, streams = 4) {
+  let bytes = 0, on = true, t0 = performance.now(), first = null, fBytes = 0, best = 0;
+  const blob = new Uint8Array(32e6);
+  const worker = async () => {
+    let size = 2e6;
+    while (on) {
+      const c = new AbortController(), to = setTimeout(() => c.abort(), 8000), s0 = performance.now();
+      try {
+        const r = await fetch(CONFIG.speed + "/__up?_u=" + Math.random(), { method: "POST", body: blob.subarray(0, size), cache: "no-store", signal: c.signal });
+        await r.arrayBuffer();
+        if (!on) break;
+        bytes += size; if (first == null && performance.now() - t0 > 1500) { first = performance.now(); fBytes = bytes; }
+        if (performance.now() - s0 < 800 && size < 32e6) size = Math.min(32e6, size * 2);
+      } catch (e) { if (on) await sleep(200); } finally { clearTimeout(to); }
+    }
+  };
+  const ws = Array.from({ length: streams }, worker);
+  while (performance.now() - t0 < sec * 1000) {
+    await sleep(300);
+    const now = performance.now();
+    const v = first ? (bytes - fBytes) * 8 / ((now - first) / 1000) / 1e6 : bytes * 8 / ((now - t0) / 1000) / 1e6;
+    if (v > 0 && isFinite(v)) { best = v; onUpd(v); }
   }
-  return best ? { ok: true, mbps: +best.toFixed(1) } : { ok: false };
+  on = false;
+  await Promise.race([Promise.allSettled(ws), sleep(500)]);
+  return best > 0 ? { ok: true, mbps: +best.toFixed(1) } : { ok: false };
 }
 async function colo() {
   try {
@@ -746,7 +805,7 @@ function report(title) {
     "Controlli rack: apparati (anche FT) alimentati " + ANS[R.chk.power] + " | firewall acceso " + ANS[R.chk.fw],
     "",
     "8.8.8.8: " + (R.g8Blocked ? "BLOCCATO (probabile firewall del cliente, i siti si aprono)" : f(n.g8)) + " | DNS: " + (n.dns.ok ? "OK" : "KO") + " | Fiber Telecom: " + f(n.ft),
-    "Latenza: " + (p.ok ? "min " + p.ms + " ms (media " + p.avg + ", jitter ±" + p.jitter + ")" : "-") + " | Persi: " + (p.ok ? p.loss + "% (" + p.lost + " senza risposta + " + p.spikes + " ritrasmessi su " + p.n + " prove in " + CONFIG.pingSec + " s)" : "-"),
+    "Latenza: " + (p.ok ? "min " + p.ms + " ms (media " + p.avg + ", jitter ±" + p.jitter + ")" : "-") + " | Persi: " + (p.ok ? p.loss + "% (" + p.lost + " senza risposta su " + p.n + " prove in " + CONFIG.pingSec + " s" + (p.spikes ? ", " + p.spikes + " risposte lente" : "") + ")" : "-"),
     "Download: " + (R.down?.ok ? R.down.mbps + " Mbit/s" : "-") + " | Upload: " + (R.up?.ok ? R.up.mbps + " Mbit/s" : "-"),
     "Latenza sotto carico: " + (R.bloat != null ? "+" + R.bloat + " ms" : "-"),
     "Operatore: " + (R.isp?.asn ? (R.isp.isp || "") + " (AS" + R.isp.asn + ")" + (R.isp.ft ? "" : "  ⚠ NON Fiber Telecom") : "-") + (R.isp?.city ? " · " + R.isp.city : ""),
