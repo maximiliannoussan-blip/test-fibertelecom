@@ -94,6 +94,13 @@ a.go{display:block;text-align:center;text-decoration:none;background:linear-grad
 #clList button:hover,#clList button:focus-visible{background:#2a1220;outline:none}#clList button small{color:var(--mut)}
 #clList .free{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 .clsel{display:block;margin-top:6px;color:var(--ok);font-size:14px;min-height:20px}.clsel.no{color:var(--warn)}
+a.go.st{display:inline-block;text-decoration:none;text-align:center;background:linear-gradient(90deg,#141526,#1f2a44);border:1px solid #2bc0e4;color:#fff;margin:4px 0 12px}
+.stf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.stf .w{grid-column:1/-1}.stf input{width:100%;box-sizing:border-box}
+@media(max-width:520px){.stf{grid-template-columns:1fr 1fr}}
+.gwrap{display:flex;justify-content:center;gap:10px;margin:14px 0 6px}.gwrap svg{width:min(320px,100%);height:auto}.gwrap.two svg{width:min(280px,48%)}
+.gwrap .tk{fill:#8a8fa8;font:600 11px "Open Sans",system-ui}.gwrap .gv{fill:#fff;font:800 40px "Open Sans",system-ui}.gwrap .gu{fill:#aab;font:600 12px "Open Sans",system-ui}.gwrap .gl{fill:#fff;font:700 14px "Open Sans",system-ui;letter-spacing:.08em}
+.gwrap .ndl{transition:transform .35s ease-out;transform-origin:150px 150px}
+@media (prefers-reduced-motion:reduce){.gwrap .ndl{transition:none}}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 16px 30px}
 footer b{color:var(--ink)}
 @media(max-width:600px){.row2{grid-template-columns:1fr}.big{grid-template-columns:1fr 1fr}section{padding:18px}}
@@ -141,6 +148,7 @@ footer b{color:var(--ink)}
   <section id="run">
     <h2 id="runTitle">Test in corso…</h2>
     <div class="prog"><i id="bar"></i></div>
+    <div id="gLive" class="gwrap" hidden></div>
     <div id="msg"></div>
     <div id="list" style="margin-top:10px"></div>
   </section>
@@ -149,9 +157,22 @@ footer b{color:var(--ink)}
     <section id="verdict"></section>
     <section>
       <h2>I numeri della vostra linea</h2>
+      <div id="gRes" class="gwrap two"></div>
       <p class="hint" id="srv"></p>
       <div class="big" id="kpi"></div>
       <div id="list2"></div>
+    </section>
+    <section>
+      <h2>Controprova con Speedtest 🏁</h2>
+      <p class="hint">Fate anche il test su Speedtest.net, dal <b>PC fisso col cavo</b>. Prima di premere VAI, toccate <b>«Cambia server»</b> e scegliete un server di <b>Milano</b>. Poi scrivete qui i risultati.</p>
+      <a class="go st" href="https://www.speedtest.net/it" target="_blank" rel="noopener">Apri Speedtest.net</a>
+      <div class="stf">
+        <div><label for="stD">Download (Mbps)</label><input id="stD" inputmode="decimal" placeholder="es. 480"></div>
+        <div><label for="stU">Upload (Mbps)</label><input id="stU" inputmode="decimal" placeholder="es. 450"></div>
+        <div><label for="stP">Ping (ms)</label><input id="stP" inputmode="decimal" placeholder="es. 6"></div>
+        <div class="w"><label for="stS">Server scelto e link del risultato (facoltativo)</label><input id="stS" placeholder="es. Milano · speedtest.net/result/…"></div>
+      </div>
+      <p class="hint" id="stMsg"></p>
     </section>
     <section>
       <h2>Il problema va e viene?</h2>
@@ -487,12 +508,15 @@ async function run() {
   if (online) {
     $("msg").textContent = "Spingiamo sull'acceleratore… 🏎️";
     let stopL = loadedPinger();
-    R.down = await download(m => $("v-down").textContent = m.toFixed(0) + " Mbit/s…");
+    $("gLive").hidden = false; gauge("gLive", 0, "Download", "dn");
+    R.down = await download(m => { $("v-down").textContent = m.toFixed(0) + " Mbit/s…"; gauge("gLive", m, "Download", "dn"); });
     R.loadDown = stopL();
     set("down", R.down.ok ? stHi(R.down.mbps, 20, 5) : "warn", R.down.ok ? R.down.mbps + " Mbit/s" : "Non misurabile"); tick();
     $("msg").textContent = "E ora in salita… ⛰️";
     stopL = loadedPinger();
-    R.up = await upload(m => $("v-up").textContent = m.toFixed(0) + " Mbit/s…");
+    gauge("gLive", 0, "Upload", "upl");
+    R.up = await upload(m => { $("v-up").textContent = m.toFixed(0) + " Mbit/s…"; gauge("gLive", m, "Upload", "upl"); });
+    $("gLive").hidden = true;
     R.loadUp = stopL();
     set("up", R.up.ok ? stHi(R.up.mbps, 5, 1) : "warn", R.up.ok ? R.up.mbps + " Mbit/s" : "Non misurabile"); tick();
   } else { set("down", "ko", "Saltato"); set("up", "ko", "Saltato"); tick(); tick(); }
@@ -681,6 +705,7 @@ function results() {
   const p = R.ping || {}, c = R.colo || {};
   const mi = c.colo === "MXP" || c.colo === "LIN";
   $("srv").textContent = c.colo ? "Server di misura: " + (mi ? "Milano ✅" : (COLO[c.colo] || c.colo) + " ⚠ non Milano") + " (" + c.colo + ")" + (c.ip ? " · Il vostro IP: " + c.ip : "") : "";
+  $("gRes").innerHTML = gaugeSvg(R.down?.ok ? R.down.mbps : 0, "Download", "dn") + gaugeSvg(R.up?.ok ? R.up.mbps : 0, "Upload", "upl");
   if (R.down?.ok) $("srv").textContent += " · Film in 4K contemporanei: circa " + Math.floor(R.down.mbps / 25);
   const k = [["Download", R.down?.ok ? R.down.mbps : "—", "Mbit/s"], ["Upload", R.up?.ok ? R.up.mbps : "—", "Mbit/s"],
              ["Latenza", p.ok ? p.avg : "—", "ms (±" + (p.jitter ?? "–") + ")"], ["Pacchetti persi", p.ok ? p.loss : "—", "%"],
@@ -709,6 +734,7 @@ function report(title) {
     "Operatore: " + (R.isp?.asn ? (R.isp.isp || "") + " (AS" + R.isp.asn + ")" + (R.isp.ft ? "" : "  ⚠ NON Fiber Telecom") : "-") + (R.isp?.city ? " · " + R.isp.city : ""),
     ...(MON.done ? ["Monitoraggio " + CONFIG.monitorMin + " min: " + MON.n + " prove, " + MON.lost + " perse, " + MON.drops + " interruzioni, picco " + MON.max + " ms"] : []),
     "Server misura: " + ((R.colo || {}).colo || "-") + ((R.colo || {}).colo && !["MXP", "LIN"].includes(R.colo.colo) ? " ⚠ NON Milano" : " (Milano)") + " | IP: " + ((R.colo || {}).ip || "-"),
+    ...(stVal().d || stVal().u ? ["Speedtest.net (fatto dal cliente): Download " + (stVal().d || "-") + " · Upload " + (stVal().u || "-") + " Mbit/s · Ping " + (stVal().p || "-") + " ms" + (stVal().s ? " · " + stVal().s : "")] : []),
     "Film 4K contemporanei: " + (R.down?.ok ? "circa " + Math.floor(R.down.mbps / 25) : "-"),
     "DNS: " + (R.dnsRes ? R.dnsRes.okN + "/" + R.dnsRes.tot + " nomi risolti" : "-"),
     ...[...R.voip, ...R.apps].map(a => a.name + ": " + f(a)),
@@ -764,6 +790,48 @@ $("copy").onclick = async () => {
   catch (e) { const r = document.createRange(); r.selectNodeContents($("report")); getSelection().removeAllRanges(); getSelection().addRange(r); $("copy").textContent = "Selezionato: premete Ctrl+C"; }
   setTimeout(() => $("copy").textContent = "Copia riepilogo", 2500);
 };
+
+const $g = id => document.getElementById(id);
+/* Controprova Speedtest.net: i numeri scritti dal cliente finiscono nel riepilogo */
+function stVal() { const v = id => ($g(id) && $g(id).value || "").trim().replace(",", "."); return { d: v("stD"), u: v("stU"), p: v("stP"), s: ($g("stS") && $g("stS").value || "").trim() }; }
+["stD", "stU", "stP", "stS"].forEach(id => $g(id).addEventListener("input", () => {
+  if (!R || !R.when) return;
+  $g("report").textContent = report($g("verdict").querySelector("h2").textContent);
+  const v = stVal(), d = parseFloat(v.d);
+  $g("stMsg").textContent = !d || !R.down?.ok ? "" : d >= R.down.mbps * 0.6 && d <= R.down.mbps * 1.6
+    ? "✓ Speedtest conferma la misura del nostro test."
+    : d < R.down.mbps * 0.6 ? "⚠ Speedtest misura molto meno del nostro test: rifatelo dal PC col cavo, con un server di Milano e senza altri download in corso."
+    : "Speedtest misura più del nostro test: bene, la linea ha anche più margine.";
+}));
+
+/* Tachimetro in stile Speedtest: scala logaritmica 0–1000 Mbit/s */
+const G_MARKS = [0, 5, 10, 50, 100, 250, 500, 1000];
+function gFrac(v) { v = Math.max(0, Math.min(1000, v || 0)); const i = G_MARKS.findIndex((m, k) => v <= G_MARKS[k + 1] || k === G_MARKS.length - 2);
+  const a = G_MARKS[i], b = G_MARKS[i + 1]; return (i + (v - a) / (b - a)) / (G_MARKS.length - 1); }
+function gaugeSvg(v, label, kind) {
+  const cx = 150, cy = 150, r = 112, A0 = 135, SW = 270, id = "gg" + kind + (++gaugeSvg.n);
+  const pt = (f, rr) => { const a = (A0 + SW * f) * Math.PI / 180; return [cx + rr * Math.cos(a), cy + rr * Math.sin(a)]; };
+  const arc = (f1, f2) => { const [x1, y1] = pt(f1, r), [x2, y2] = pt(f2, r); return `M${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 ${SW * (f2 - f1) > 180 ? 1 : 0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`; };
+  const f = gFrac(v), col = kind === "dn" ? ["#f0136a", "#ff3600"] : ["#2bc0e4", "#7b5cff"];
+  const ticks = G_MARKS.map((m, k) => { const [x, y] = pt(k / (G_MARKS.length - 1), r - 30); return `<text class="tk" x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle">${m}</text>`; }).join("");
+  const nd = A0 + SW * f;
+  return `<svg viewBox="0 0 300 302" role="img" aria-label="${label}: ${Math.round(v || 0)} Mbit/s">
+    <defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="${col[0]}"/><stop offset="1" stop-color="${col[1]}"/></linearGradient></defs>
+    <path d="${arc(0, 1)}" fill="none" stroke="#2a2d40" stroke-width="18" stroke-linecap="round"/>
+    ${f > 0.002 ? `<path d="${arc(0, Math.min(f, 0.999))}" fill="none" stroke="url(#${id})" stroke-width="18" stroke-linecap="round" style="filter:drop-shadow(0 0 8px ${col[0]}88)"/>` : ""}
+    ${ticks}
+    <g class="ndl" style="transform:rotate(${nd}deg)"><path d="M150 146 L${150 + r - 22} 150 L150 154 Z" fill="#fff"/></g>
+    <circle cx="150" cy="150" r="9" fill="#fff"/><circle cx="150" cy="150" r="4" fill="${col[0]}"/>
+    <text class="gv" x="150" y="268" text-anchor="middle">${v >= 100 ? Math.round(v) : (Math.round((v || 0) * 10) / 10)}</text>
+        <text class="gl" x="150" y="294" text-anchor="middle">${kind === "dn" ? "⬇" : "⬆"} ${label.toUpperCase()} <tspan class="gu">Mbit/s</tspan></text></svg>`;
+}
+gaugeSvg.n = 0;
+function gauge(id, v, label, kind) {
+  const el = $g(id), g = el.querySelector("svg");
+  if (g && g.dataset.k === kind) { const n = g.querySelector(".ndl"); const tmp = document.createElement("div"); tmp.innerHTML = gaugeSvg(v, label, kind);
+    const ng = tmp.firstChild; n.style.transform = ng.querySelector(".ndl").style.transform; ng.querySelector(".ndl").replaceWith(n); ng.dataset.k = kind; el.replaceChildren(ng); return; }
+  el.innerHTML = gaugeSvg(v, label, kind); el.querySelector("svg").dataset.k = kind;
+}
 }
 </script>
 </body>
