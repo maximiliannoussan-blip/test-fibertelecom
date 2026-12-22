@@ -86,6 +86,7 @@ a.go{display:block;text-align:center;text-decoration:none;background:linear-grad
 .score>div{flex:1}.sbar{height:10px;border-radius:99px;background:#262634;margin-top:8px;overflow:hidden}.sbar i{display:block;height:100%;border-radius:99px}
 .score.ok>b{color:var(--ok)}.score.ok .sbar i{background:var(--ok)}.score.warn>b{color:var(--warn)}.score.warn .sbar i{background:var(--warn)}.score.ko>b{color:var(--ko)}.score.ko .sbar i{background:var(--ko)}
 .call{margin-top:14px;padding:14px 16px;border-radius:14px;background:linear-gradient(90deg,#2bc0e422,#f0136a22);border:1px solid #2bc0e466}
+.tkt{margin-top:14px;padding:14px 16px;border-radius:14px;background:#ff360022;border:2px solid #ff3600}.tkt h3{margin:0 0 6px;font-size:19px;color:#ffb199}.tkt p{margin:0;font-size:15px;color:#f1d6cf}
 .call h3{margin:0 0 6px;font-size:18px}.who{display:flex;gap:12px;padding:8px 0}.who>b{font-size:26px;line-height:1;flex:none}.who p{margin:2px 0 0;color:#d4d4de;font-size:15px}
 .when{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.when span{padding:6px 12px;border-radius:10px;background:#ffffff10;border:1px solid #ffffff22;font-size:15px}.when b{font-size:17px}.when .wt b{font-size:20px;color:var(--cy)}.when .wc{color:var(--mut)}
 .cl{position:relative}
@@ -806,6 +807,9 @@ function results() {
   R.score = sc.tot;
   const allOk = sc.tot >= 75 && (!R.isp?.asn || R.isp.ft) && st !== "ko";
   R.call = allOk ? whoToCall() : [];
+  /* Problema che riguarda la nostra linea: si apre un ticket (non se la causa è dal cliente: corrente/firewall spenti o altro operatore) */
+  const clientSide = R.chk.power === "no" || R.chk.fw === "no" || (R.isp?.asn && !R.isp.ft);
+  R.ticket = !allOk && !clientSide;
   if (allOk) { st = "ok"; title = [...R.voip, ...R.apps].some(a => !a.ok)
     ? "La linea Fiber Telecom funziona: il problema è altrove 🔎" : "La linea Fiber Telecom funziona bene 💪"; }
   $("verdict").className = st;
@@ -813,7 +817,8 @@ function results() {
     <div class="score ${gSt}"><b>${sc.tot}</b><span>/100</span><div><strong>Punteggio linea: ${gName} ${gEmo}</strong>
       <div class="sbar"><i style="width:${sc.tot}%"></i></div></div></div>
     ${R.call.length ? `<div class="call"><h3>📣 Chi chiamare adesso</h3>${R.call.map(([e, who, why]) => `<div class="who"><b>${e}</b><div><strong>${who}</strong><p>${why}</p></div></div>`).join("")}</div>` : ""}
-    <a class="go wa" href="#" target="_blank" rel="noopener">Invia il risultato a Maximilian su WhatsApp</a>`;
+    ${R.ticket ? `<div class="tkt"><h3>🎫 Abbiamo trovato un problema: apriamo un ticket</h3><p>Il test ha rilevato un problema che può riguardare la linea Fiber Telecom. Premete il pulsante qui sotto e inviate il riepilogo a Maximilian: <b>verrà aperto un ticket di assistenza</b> e vi ricontatteremo.</p></div>` : ""}
+    <a class="go wa" href="#" target="_blank" rel="noopener">${R.ticket ? "🎫 Invia il riepilogo e apri il ticket su WhatsApp" : "Invia il risultato a Maximilian su WhatsApp"}</a>`;
   const p = R.ping || {}, c = R.colo || {};
   const mi = c.colo === "MXP" || c.colo === "LIN";
   $("srv").textContent = c.colo ? "Server di misura: " + (mi ? "Milano ✅" : (COLO[c.colo] || c.colo) + " ⚠ non Milano") + " (" + c.colo + ")" + (c.ip ? " · Il vostro IP: " + c.ip : "") : "";
@@ -834,6 +839,7 @@ function report(title) {
   const n = R.net, p = R.ping || {}, f = r => r && r.ok ? "OK " + Math.round(r.ms) + " ms" : "KO";
   const nm = Object.fromEntries(OPTS.map(o => [o[0], o[2]]));
   return [
+    ...(R.ticket ? ["🎫 PROBLEMA RILEVATO — DA APRIRE TICKET"] : []),
     "TEST RETE BREUIL-CERVINIA - AOSTA",
     "📅 " + R.when.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " · 🕒 ORE " + R.when.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) + " (" + R.when.toLocaleString("it-IT") + ")",
     "Cliente: " + (cliente ? cliente.n + (cliente.k ? " (" + cliente.k + ")" : "") + (cliente.free ? " [non in elenco]" : "") : "-") + "   Dove: " + ($("where").value || "-"),
@@ -862,7 +868,7 @@ function report(title) {
     "",
     "#FT " + JSON.stringify({ v: 1, c: cliente ? cliente.n : "", k: cliente ? cliente.k : "", t: Math.floor(R.when / 1000),
       sc: R.score ?? null, dn: R.down?.ok ? R.down.mbps : null, up: R.up?.ok ? R.up.mbps : null, lat: p.ok ? p.avg : null, loss: p.ok ? p.loss : null,
-      asn: R.isp?.asn || null, ip: (R.colo || {}).ip || null, dev: R.dev, pb: R.picked })
+      asn: R.isp?.asn || null, tk: R.ticket ? 1 : 0, ip: (R.colo || {}).ip || null, dev: R.dev, pb: R.picked })
   ].join("\n");
 }
 
