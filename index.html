@@ -101,6 +101,14 @@ a.go.st{display:inline-block;text-decoration:none;text-align:center;background:l
 .gwrap .tk{fill:#8a8fa8;font:600 11px "Open Sans",system-ui}.gwrap .gv{fill:#fff;font:800 40px "Open Sans",system-ui}.gwrap .gu{fill:#aab;font:600 12px "Open Sans",system-ui}.gwrap .gl{fill:#fff;font:700 14px "Open Sans",system-ui;letter-spacing:.08em}
 .gwrap .ndl{transition:transform .35s ease-out;transform-origin:150px 150px}
 @media (prefers-reduced-motion:reduce){.gwrap .ndl{transition:none}}
+.leg{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:#ffffff06}
+.leg summary{cursor:pointer;font-weight:700;padding:4px 0}
+.lg{display:grid;gap:8px;margin-top:10px}.lg .r{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr);gap:4px 12px;padding:10px 0;border-top:1px solid var(--line)}
+.lg .n b{display:block}.lg .n span{font:800 20px "Open Sans",system-ui,sans-serif}.lg .d{color:var(--mut);font-size:14px}.lg .sc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.lg .sc i{font-style:normal;font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid}.lg .g{color:var(--ok);border-color:var(--ok)}.lg .y{color:var(--warn);border-color:var(--warn)}.lg .rr{color:var(--ko);border-color:var(--ko)}
+.lg .on{background:currentColor}.lg .on b{color:#111}
+.why{margin-top:12px;padding:12px 14px;border-radius:12px;background:#2bc0e414;border:1px solid #2bc0e455;font-size:14px}
+@media(max-width:560px){.lg .r{grid-template-columns:1fr}}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 16px 30px}
 footer b{color:var(--ink)}
 @media(max-width:600px){.row2{grid-template-columns:1fr}.big{grid-template-columns:1fr 1fr}section{padding:18px}}
@@ -161,16 +169,17 @@ footer b{color:var(--ink)}
       <p class="hint" id="srv"></p>
       <div class="big" id="kpi"></div>
       <div id="list2"></div>
+      <details class="leg" id="legWrap" open><summary>📖 Come leggere i risultati</summary><div id="legend"></div></details>
     </section>
     <section>
       <h2>Controprova con Speedtest 🏁</h2>
-      <p class="hint">Fate anche il test su Speedtest.net, dal <b>PC fisso col cavo</b>. Prima di premere VAI, toccate <b>«Cambia server»</b> e scegliete un server di <b>Milano</b>. Poi scrivete qui i risultati.</p>
+      <p class="hint">Fate anche il test su Speedtest.net, dal <b>PC fisso col cavo</b>. Prima di premere VAI, toccate <b>«Cambia server»</b> e scegliete <b>Fiber Telecom SPA – Milano</b> (scrivete «Fiber Telecom» nella ricerca). Poi scrivete qui i risultati.</p>
       <a class="go st" href="https://www.speedtest.net/it" target="_blank" rel="noopener">Apri Speedtest.net</a>
       <div class="stf">
         <div><label for="stD">Download (Mbps)</label><input id="stD" inputmode="decimal" placeholder="es. 480"></div>
         <div><label for="stU">Upload (Mbps)</label><input id="stU" inputmode="decimal" placeholder="es. 450"></div>
         <div><label for="stP">Ping (ms)</label><input id="stP" inputmode="decimal" placeholder="es. 6"></div>
-        <div class="w"><label for="stS">Server scelto e link del risultato (facoltativo)</label><input id="stS" placeholder="es. Milano · speedtest.net/result/…"></div>
+        <div class="w"><label for="stS">Server scelto e link del risultato (facoltativo)</label><input id="stS" placeholder="es. Fiber Telecom Milano · speedtest.net/result/…"></div>
       </div>
       <p class="hint" id="stMsg"></p>
     </section>
@@ -716,10 +725,11 @@ function results() {
   $("gRes").innerHTML = gaugeSvg(R.down?.ok ? R.down.mbps : 0, "Download", "dn") + gaugeSvg(R.up?.ok ? R.up.mbps : 0, "Upload", "upl");
   if (R.down?.ok) $("srv").textContent += " · Film in 4K contemporanei: circa " + Math.floor(R.down.mbps / 25);
   const k = [["Download", R.down?.ok ? R.down.mbps : "—", "Mbit/s"], ["Upload", R.up?.ok ? R.up.mbps : "—", "Mbit/s"],
-             ["Latenza", p.ok ? p.avg : "—", "ms (±" + (p.jitter ?? "–") + ")"], ["Pacchetti persi", p.ok ? p.loss : "—", "%"],
+             ["Latenza", p.ok ? p.ms : "—", "ms" + (p.ok ? " · media " + p.avg : "")], ["Jitter", p.ok ? "±" + p.jitter : "—", "ms"], ["Pacchetti persi", p.ok ? p.loss : "—", "%"],
              ["Sotto carico", R.bloat != null ? "+" + R.bloat : "—", "ms"], ["Operatore", R.isp?.asn ? (R.isp.ft ? "Fiber Telecom" : "Altro") : "—", R.isp?.asn ? "AS" + R.isp.asn : ""]];
   $("kpi").innerHTML = k.map(([a, b, u]) => `<div class="k"><span>${a}</span><b>${b}</b> <em>${u}</em></div>`).join("");
   $("list2").innerHTML = $("list").innerHTML.replaceAll('id="', 'data-x="');
+  $("legend").innerHTML = legendHtml(p, sc.tot);
   $("report").textContent = report(title);
   $("run").style.display = "none"; $("out").style.display = "block";
   $("verdict").scrollIntoView({ behavior: "smooth" });
@@ -736,7 +746,7 @@ function report(title) {
     "Controlli rack: apparati (anche FT) alimentati " + ANS[R.chk.power] + " | firewall acceso " + ANS[R.chk.fw],
     "",
     "8.8.8.8: " + (R.g8Blocked ? "BLOCCATO (probabile firewall del cliente, i siti si aprono)" : f(n.g8)) + " | DNS: " + (n.dns.ok ? "OK" : "KO") + " | Fiber Telecom: " + f(n.ft),
-    "Latenza: " + (p.ok ? p.avg + " ms (min " + p.ms + ", jitter " + p.jitter + ")" : "-") + " | Persi: " + (p.ok ? p.loss + "% (" + p.lost + " senza risposta + " + p.spikes + " ritrasmessi su " + p.n + " prove in " + CONFIG.pingSec + " s)" : "-"),
+    "Latenza: " + (p.ok ? "min " + p.ms + " ms (media " + p.avg + ", jitter ±" + p.jitter + ")" : "-") + " | Persi: " + (p.ok ? p.loss + "% (" + p.lost + " senza risposta + " + p.spikes + " ritrasmessi su " + p.n + " prove in " + CONFIG.pingSec + " s)" : "-"),
     "Download: " + (R.down?.ok ? R.down.mbps + " Mbit/s" : "-") + " | Upload: " + (R.up?.ok ? R.up.mbps + " Mbit/s" : "-"),
     "Latenza sotto carico: " + (R.bloat != null ? "+" + R.bloat + " ms" : "-"),
     "Operatore: " + (R.isp?.asn ? (R.isp.isp || "") + " (AS" + R.isp.asn + ")" + (R.isp.ft ? "" : "  ⚠ NON Fiber Telecom") : "-") + (R.isp?.city ? " · " + R.isp.city : ""),
@@ -799,6 +809,24 @@ $("copy").onclick = async () => {
   setTimeout(() => $("copy").textContent = "Copia riepilogo", 2500);
 };
 
+/* Legenda: cosa vuol dire ogni numero, con le soglie e il valore di questo test evidenziato */
+function legendHtml(p, tot) {
+  const L = [
+    ["Download", R.down?.ok ? R.down.mbps : null, "Mbit/s", "Quanto velocemente ricevete: navigare, scaricare, guardare video.", [["Ottimo", "100 e oltre", v => v >= 100], ["Buono", "20–100", v => v >= 20], ["Basso", "sotto 20", () => true]]],
+    ["Upload", R.up?.ok ? R.up.mbps : null, "Mbit/s", "Quanto velocemente inviate: allegati, backup, videochiamate, telecamere.", [["Ottimo", "50 e oltre", v => v >= 50], ["Buono", "5–50", v => v >= 5], ["Basso", "sotto 5", () => true]]],
+    ["Latenza", p.ok ? p.ms : null, "ms", "Il tempo che un dato impiega ad andare e tornare. Più è bassa, più tutto risponde subito (telefono, giochi, programmi online).", [["Ottima", "sotto 20 ms", v => v < 20], ["Buona", "20–60 ms", v => v < 60], ["Alta", "oltre 60 ms", () => true]]],
+    ["Jitter", p.ok ? p.jitter : null, "ms", "Quanto la latenza cambia da una prova all'altra. Se è basso la linea è regolare: telefonate e musica non saltano.", [["Ottimo", "sotto 10 ms", v => v < 10], ["Buono", "10–30 ms", v => v < 30], ["Alto", "oltre 30 ms", () => true]]],
+    ["Pacchetti persi", p.ok ? p.loss : null, "%", "Quanti dati si perdono per strada. Anche l'1% basta a far gracchiare il telefono.", [["Ottimo", "0%", v => v === 0], ["Accettabile", "sotto 1%", v => v < 1], ["Problema", "1% e oltre", () => true]]],
+    ["Sotto carico", R.bloat, "ms in più", "Quanto sale la latenza quando qualcuno scarica o carica. Se sale tanto, durante un download le telefonate gracchiano.", [["Ottimo", "sotto 30 ms", v => v < 30], ["Buono", "30–100 ms", v => v < 100], ["Alto", "oltre 100 ms", () => true]]],
+    ["Punteggio", tot, "/100", "Il voto complessivo della linea, calcolato da tutti i numeri qui sopra.", [["Ottima", "90 e oltre", v => v >= 90], ["Buona", "75–89", v => v >= 75], ["Da controllare", "sotto 75", () => true]]],
+  ];
+  const cls = ["g", "y", "rr"];
+  return `<div class="lg">${L.map(([n, v, u, d, sc]) => { const hit = v == null ? -1 : sc.findIndex(x => x[2](v));
+    return `<div class="r"><div class="n"><b>${n}</b>${v == null ? "<span>—</span>" : `<span class="${cls[hit]}" style="border:0">${v}</span> <small>${u}</small>`}</div>
+      <div><div class="d">${d}</div><div class="sc">${sc.map((x, i) => `<i class="${cls[i]}${i === hit ? " on" : ""}">${i === hit ? "<b>" : ""}${x[0]}: ${x[1]}${i === hit ? " ← voi</b>" : ""}</i>`).join("")}</div></div></div>`; }).join("")}</div>
+  <div class="why">🤔 <b>Perché la latenza qui è più alta che su Speedtest o col ping?</b><br>
+  Il ping e Speedtest misurano solo il viaggio dei dati, verso un server vicino. Questa pagina invece gira nel browser e ogni prova è una vera richiesta web, cifrata (HTTPS), verso un server di Milano: al viaggio si aggiungono il tempo del browser e della cifratura. Per questo qui mostriamo la latenza <b>minima</b>, la più vicina al vero ping, e accanto la media. È normale vedere qui 20–40 ms mentre il ping dà 5–10 ms: conta che i numeri siano <b>bassi e regolari</b> (jitter basso, zero pacchetti persi).</div>`;
+}
 const $g = id => document.getElementById(id);
 /* Controprova Speedtest.net: i numeri scritti dal cliente finiscono nel riepilogo */
 function stVal() { const v = id => ($g(id) && $g(id).value || "").trim().replace(",", "."); return { d: v("stD"), u: v("stU"), p: v("stP"), s: ($g("stS") && $g("stS").value || "").trim() }; }
